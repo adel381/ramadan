@@ -683,8 +683,8 @@ function mpPaginate(sn,pw,ph,fs){
  document.body.appendChild(box);
  const pages=[];
  for(let p=0;p<604;p++){
-  const g1=p===0?1:(o[M[p-1][0]-1]+M[p-1][1]);
-  const g2=p===603?AYAHS:(o[M[p][0]-1]+M[p][1]-1);
+  const g1=o[M[p][0]-1]+M[p][1];
+  const g2=p===603?AYAHS:(o[M[p+1][0]-1]+M[p+1][1]-1);
   const a1=Math.max(g1,sStart),a2=Math.min(g2,sEnd);
   if(a2<a1)continue;
   pages.push({num:p+1,a:a1-sStart+1,b:a2-sStart+1});
