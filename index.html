@@ -300,7 +300,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 </head>
 <body>
 <main id="app"></main>
-<script src="content.js?v=27f"></script>
+<script src="content.js?v=27g"></script>
 <script>
 const C=window.CONTENT||{};
 const nf=new Intl.NumberFormat('ar-EG',{useGrouping:false});
@@ -1847,7 +1847,7 @@ function athkarCat(id){
  let items=(Array.isArray(cur.items)&&cur.items.length)?cur.items:CATS[cur.id];
  if(!items&&cur.file){if(!CATLOAD[cur.id])loadCat(cur.id);return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>${esc(cur.title)}</h1><p class="small" id="catstat">بيجيب الأذكار…</p>`}
  items=items||[];
- const body=items.length?items.map((it,i)=>{const k=thKey(cur,it,i),v=TH[k]||0;return `<div class="thcard" data-th="${esc(k)}"><p class="thtext">${esc(it.text||'')}</p>${it.count?`<p><span class="thbadge">${esc(String(it.count))}</span></p>`:''}${it.source?`<p class="small">${esc(it.source)}</p>`:''}<div class="throw"><button type="button" class="thbtn" data-thb="${esc(k)}">اضغط للعدّ</button><span class="thcount">${n(v)}</span><button type="button" class="thr" data-thr="${esc(k)}">تصفير</button></div>${it.fadl&&it.fadl.text?`<details class="thfadl"><summary>فضل الذكر</summary><div class="thfadlbody"><p>${esc(it.fadl.text)}</p>${it.fadl.source?`<p class="small">${esc(it.fadl.source)}</p>`:''}</div></details>`:''}</div>`}).join(''):`<p class="small">التصنيف ده لسه فاضي، والأذكار هتتحط فيه أول ما النصوص تيجي.</p>`;
+ const body=items.length?items.map((it,i)=>{const k=thKey(cur,it,i),v=TH[k]||0;return `<div class="thcard" data-th="${esc(k)}"><p class="thtext">${esc(it.text||'')}</p>${it.count?`<p><span class="thbadge">${esc(String(it.count))}</span></p>`:''}${it.source?`<p class="small">${esc(it.source)}</p>`:''}${it.grading?`<p class="small">الحكم كما في الطبعة: ${esc(it.grading)}</p>`:''}<div class="throw"><button type="button" class="thbtn" data-thb="${esc(k)}">اضغط للعدّ</button><span class="thcount">${n(v)}</span><button type="button" class="thr" data-thr="${esc(k)}">تصفير</button></div>${it.fadl&&it.fadl.text?`<details class="thfadl"><summary>فضل الذكر</summary><div class="thfadlbody"><p>${esc(it.fadl.text)}</p>${it.fadl.source?`<p class="small">${esc(it.fadl.source)}</p>`:''}</div></details>`:''}</div>`}).join(''):`<p class="small">التصنيف ده لسه فاضي، والأذكار هتتحط فيه أول ما النصوص تيجي.</p>`;
  return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>${esc(cur.title)}</h1>${body}`;
 }
 const okSrc=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^[\w][\w.\/-]*$/.test(u));
