@@ -392,10 +392,14 @@ function lessonPage(i){
  ${l.link?`<p class="lrow"><span class="lic">${LICON.link}</span><a href="${esc(l.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
  <p><a class="back" href="#/s/lessons">← الرجوع للدروس</a></p>`;
 }
+function niyyahHTML(){
+ const today=cairoKey(),N=J.niyyah||{},past=Object.keys(N).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<today&&N[k]&&N[k].trim()).sort().reverse().slice(0,14);
+ return `<div class="note"><h2>جدّد نيتك</h2><p class="small">اكتب نيتك النهارده، وكل يوم جدّدها من جديد.</p><textarea class="jbox" data-j="niyyah" data-k="${today}" rows="3" dir="rtl" placeholder="نويت ..." aria-label="جدّد نيتك">${esc(N[today]||'')}</textarea><p class="small">${esc(dateAr(today))} · بيتحفظ لوحده على جهازك، ولكل يوم نيته.</p>${past.length?`<h3>نياتك السابقة</h3><div class="plist">${past.map(k=>`<div class="pday"><b>${esc(dateAr(k))}</b><span>${esc(N[k].trim())}</span></div>`).join('')}</div>`:''}</div>`;
+}
 const PREP={fasting:[2,3,4],quran:[1],charity:[5]};
 function prepHTML(id,dk){
  const B=L('before'),ix=(PREP[id]||[]).filter(i=>B[i]);
- const ni=id==='fasting'?`<h2>النية</h2><p class="small">اكتب نويت إيه النهارده.</p><textarea class="jbox" data-j="niyyah" data-k="${dk}" rows="3" dir="rtl" placeholder="نويت ..." aria-label="النية">${esc((J.niyyah&&J.niyyah[dk])||'')}</textarea><p class="small">بيتحفظ لوحده على جهازك وأنت بتكتب، ولكل يوم نيته.</p>`:'';
+ const ni='';
  if(!ni&&!ix.length)return '';
  return ni+(ix.length?`<h2>جهّز نفسك</h2><p class="small">اقتراحات عملية للتحضير، مش نصوص شرعية.</p>${ix.map(i=>check('b'+i,B[i])).join('')}`:'');
 }
@@ -450,6 +454,7 @@ function render(keep){
  const total=Array.from({length:30},(_,i)=>i+1).reduce((a,d)=>a+['q','f','s','d','c'].filter(k=>k!=='c'&&st.checks[`d${d}${k}`]).length,0);
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
  let h=`<h1>الاستعداد لرمضان ${n(1448)}</h1><div class="fact">${fact}</div>
+ ${niyyahHTML()}
  ${SEC.length?`<div class="tiles">${SEC.map(sc=>`<a class="tile" href="#/s/${esc(sc.id)}"><span class="ic" aria-hidden="true">${ICONS[sc.id]||'•'}</span><span>${esc(sc.title)}</span></a>`).join('')}</div>`:''}
  <p>عدّاد تنازلي لرمضان وخطة يومية لثلاثين يومًا: ورد قرآن، صيام، صدقة، ودعاء.</p>
  <div class="count"><div class="big">${over?n(0):started?n(dayNum):n(diff)}</div><div class="sub">${over?'الشهر خلص، تقبّل الله منا ومنكم':started?'يوم من رمضان':'يوم على أول رمضان'}</div></div>
