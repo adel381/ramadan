@@ -1,4 +1,4 @@
-const CACHE='ramadan-prep-v18';
+const CACHE='ramadan-prep-v19';
 const TJC='ramadan-tajweed-v1';
 const FILES=['./','./index.html','./content.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./quran-font.woff2','./adhan-makkah.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
