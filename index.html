@@ -286,7 +286,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 </head>
 <body>
 <main id="app"></main>
-<script src="content.js?v=27d"></script>
+<script src="content.js?v=27e"></script>
 <script>
 const C=window.CONTENT||{};
 const nf=new Intl.NumberFormat('ar-EG',{useGrouping:false});
@@ -294,7 +294,7 @@ const n=x=>nf.format(x);
 const BASE={y:C.startDate.year,m:C.startDate.month,d:C.startDate.day};
 const L=k=>Array.isArray(C[k])?C[k]:[];
 const ATHKAR_SEC={id:'athkar',title:'الأذكار',journalPrompt:'إيه اللي قلته من الأذكار النهارده؟',fadl:[],reminders:[],items:[]};
-const SEC=(()=>{const s=L('sections').slice();if(!s.some(x=>x.id==='athkar')){const i=s.findIndex(x=>x.id==='adhkar');s.splice(i<0?s.length:i+1,0,ATHKAR_SEC)}return s})();
+const SEC=(()=>{const s=L('sections').slice();if(!s.some(x=>x.id==='athkar')){const i=s.findIndex(x=>x.id==='prayer');s.splice(i<0?s.length:i+1,0,ATHKAR_SEC)}return s})();
 const SVG=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS={
  plan:SVG('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/><path d="M8 14h3"/>'),
@@ -571,11 +571,6 @@ function prayerHTML(dk,today){
  h+=`<p class="small">${esc(PR.sunanNote||'')}</p>`;
  if(past.length)h+=`<h3>أيام سابقة</h3><div class="plist">${past.map(k=>`<a class="pday" href="#/s/prayer/${k}"><b>${esc(dateAr(k))}</b><span>إنجاز اليوم ${pn(pctDay(k))}</span></a>`).join('')}</div>`;
  return h;
-}
-function adhkarHTML(){
- const A=C.adhkarSection||{items:[]},it=A.items||[];
- const blk=(t,w,ev)=>`<h2>${esc(t)}</h2><p class="small">${esc(w)}</p>`+it.map(x=>`<figure><b>${esc(ev&&x.altTitle?x.altTitle:x.title)}</b>${x.count?`<span class="cnt">${esc(x.count)}</span>`:''}<blockquote>${esc(ev&&x.alt?x.alt:x.text).replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g,'<span class="ayn">$1</span>')}</blockquote><figcaption>${esc(x.src)}</figcaption></figure>`).join('');
- return blk('أذكار الصباح','من بعد الفجر لحد الضحى',false)+blk('أذكار المساء','من بعد العصر لحد المغرب',true)+`<p class="small">${esc(A.note||'')}</p>`;
 }
 // ===== القرآن الكريم والورد =====
 const AYAHS=6236,WDAYS={day:1,week:7,month:30,year:365},WNAME={day:'في يوم',week:'في أسبوع',month:'في شهر',year:'في سنة'};
@@ -1831,7 +1826,6 @@ function secPage(sc,i,day){
  ${r?`<h2>تذكير اليوم</h2>${q(r)}`:''}
  ${prepHTML(sc.id,dk)}
  ${sc.id==='prayer'?prayerHTML(dk,today):''}
- ${sc.id==='adhkar'?adhkarHTML():''}
  ${sc.id==='athkar'?athkarHTML():''}
  <h2 class="hic">${sc.id==='lessons'?`${SVG('<path d="M4 20l4-1 9-9a2.5 2.5 0 0 0-3.5-3.5l-9 9z"/><path d="M14 6.5l3.5 3.5"/>')} ملخص درس النهارده`:`ملخص ${dk===today?'اليوم':'يوم'}`}</h2>
  <p class="small">${esc(dateAr(dk))}${dk!==today?` · <a href="#/s/${esc(sc.id)}">الرجوع لليوم</a>`:''}</p>
@@ -1907,7 +1901,6 @@ function render(keep){
  const ex=(C.extraByDay&&C.extraByDay[String(sd)])||[];
  if(ex.length)h+=`<h3>إضافة اليوم</h3>${qs(ex)}`;
  h+=`<p class="small">اختياراتك محفوظة على جهازك</p>
- ${L('adhkar').length?`<h2>أذكار</h2>${qs(L('adhkar'))}`:''}
  ${L('videos').length?`<h2>فيديوهات</h2>${L('videos').map(v=>/^https?:\/\//.test(v.url||'')?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title||v.url)}</a></p>`:'').join('')}`:''}
  <div class="note"><b>المصادر</b><p class="small">الآيات من واجهة القرآن (api.alquran.cloud، رواية حفص، الرسم العثماني) وتمت مطابقتها مع api.quran.com. الأحاديث مطابقة لنصوص صحيح البخاري وسنن أبي داود وجامع الترمذي في موقعي sunnah.com وislamweb.net. موعد رمضان من المعهد القومي للبحوث الفلكية. التقسيم اليومي للأجزاء والصدقة اقتراحات عملية وليست أحكامًا.</p></div>
  <div class="close">تقبّل الله منا ومنكم صالح الأعمال.</div>`;
