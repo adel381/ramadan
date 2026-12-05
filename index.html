@@ -787,7 +787,7 @@ function mpPageFit(p,pw,ph,base){
  document.body.appendChild(box);
  const html=mpBodyHTML(p,null);
  let cur=Math.min(48,base+12);
- for(;;){box.style.fontSize=cur+'px';box.innerHTML=html;if(box.scrollHeight<=box.clientHeight||cur<=11)break;cur--}
+ for(;;){box.style.fontSize=cur+'px';box.innerHTML=html;if(box.scrollHeight<=box.clientHeight||cur<=11)break;cur=Math.round((cur-0.5)*10)/10}
  const scroll=box.scrollHeight>box.clientHeight;
  document.body.removeChild(box);
  return MPF[key]={fs:cur,scroll:scroll};
