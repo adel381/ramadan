@@ -890,12 +890,14 @@ const mpNorm=s=>String(s).replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u200c
 let MPIDX=null;
 function mpIndex(){if(MPIDX)return MPIDX;MPIDX=[];const T=window.QURAN.t;for(let s=0;s<T.length;s++)for(let a=0;a<T[s].length;a++)MPIDX.push([s+1,a+1,mpTight(T[s][a])]);return MPIDX}
 const mpTight=s=>mpNorm(s).replace(/[\s\u00a0]+/g,'');
+const mpLoose=s=>mpTight(s).replace(/\u0627/g,'');
 function mpSearch(q){
  const out=document.getElementById('msres');if(!out)return;
  const k=mpTight(q);
  if(k.length<2){out.innerHTML=k?'<p class="small">اكتب حرفين على الأقل.</p>':'';return}
  const ix=mpIndex(),hits=[];let total=0;
  for(const r of ix){if(r[2].indexOf(k)>=0){total++;if(hits.length<40)hits.push(r)}}
+ if(!total){const kl=mpLoose(q);if(kl.length>=2){for(const r of ix){if(mpLoose(window.QURAN.t[r[0]-1][r[1]-1]).indexOf(kl)>=0){total++;if(hits.length<40)hits.push(r)}}}}
  if(!total){out.innerHTML='<p class="small">مفيش آية فيها الكلام ده. جرّب كلمة تانية أو أقصر.</p>';return}
  out.innerHTML=`<p class="small">${n(total)} آية${total>hits.length?' · أول '+n(hits.length)+' بس ظاهرين، ضيّق البحث':''}</p>`+hits.map(r=>`<button type="button" class="mres" data-m="goto" data-s="${r[0]}" data-a="${r[1]}"><b>${esc(ayNm(r[0]))} · آية ${n(r[1])}</b><span>${esc(window.QURAN.t[r[0]-1][r[1]-1])}</span></button>`).join('');
 }
