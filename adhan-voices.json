@@ -1,0 +1,35 @@
+{
+ "_note": "كل التسجيلات من أرشيف الإنترنت: https://archive.org/details/azaan-of-world-mosques-english — الرخصة: CC Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/). كل ملف هنا نسخة mono MP3 32 kbps من الأصل.",
+ "voices": [
+  {
+   "id": "makkah",
+   "name": "أذان الحرم المكي",
+   "src": "adhan-haram-makkah.mp3",
+   "bytes": 819820,
+   "seconds": 205,
+   "source": "https://archive.org/download/azaan-of-world-mosques-english/1st%20Haram%20Makkah%20best.mp3",
+   "licence": "CC Public Domain Mark 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+   "id": "abdulbasit",
+   "name": "الشيخ عبد الباسط عبد الصمد (القاهرة)",
+   "src": "adhan-abdulbasit.mp3",
+   "bytes": 803102,
+   "seconds": 201,
+   "source": "https://archive.org/download/azaan-of-world-mosques-english/Cairo%20Abdul%20Baset.mp3",
+   "licence": "CC Public Domain Mark 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+   "id": "husari",
+   "name": "الشيخ محمود خليل الحصري (القاهرة)",
+   "src": "adhan-husari.mp3",
+   "bytes": 510530,
+   "seconds": 128,
+   "source": "https://archive.org/download/azaan-of-world-mosques-english/Cairo%20Al%20Hosari.mp3",
+   "licence": "CC Public Domain Mark 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  }
+ ]
+}
