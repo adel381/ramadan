@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-@font-face{font-family:"QuranHafs";src:url("quran-font.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"QuranHafs";src:url("quran-font.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-065B,U+065D-06DE,U+06E0-06E2,U+06E4-06EA,U+06EC-10FFFF}
 :root{--ink:#251f21;--ink2:#585254;--hair:#eae9ea;--teal:#73a89a;--bg:#fdfcfb;--deep:#0f4c5c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Noto Sans Arabic","Droid Arabic Naskh","Geeza Pro","Segoe UI",Tahoma,sans-serif;line-height:1.8;font-size:16px}
@@ -1024,7 +1024,7 @@ function render(keep){
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
  if(location.hash!=='#/plan'){
   const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:sc.id==='quran'?'#/q':'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})),canInstallHere()?[{href:'#/install',ic:ICONS.install,t:'تثبيت التطبيق'}]:[]);
-  const hh=`<h1>الاستعداد لرمضان ${n(1448)}</h1>${niyyahHTML()}${khatmaCard()}<div class="tiles">${tl.map(x=>`<a class="tile" href="${x.href}"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.t}</span></a>`).join('')}</div>`;
+  const hh=`<h1>الاستعداد لرمضان ${n(1448)}</h1>${niyyahHTML()}<div class="tiles">${tl.map(x=>`<a class="tile" href="${x.href}"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.t}</span></a>`).join('')}</div>${khatmaCard()}`;
   document.getElementById('app').innerHTML=hh;window.scrollTo(0,ky);return;
  }
  let h=`<p><a class="back" href="#/">← الرجوع</a></p><h1>خطة اليوم</h1><div class="fact">${fact}</div>
