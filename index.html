@@ -127,6 +127,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mbar2{position:relative;flex:none;background:var(--mgreen);color:#fff;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
 .mslrow{display:flex;align-items:center;gap:10px;direction:rtl}
 .mslrow input{flex:1;min-width:0;accent-color:#a9e6cf;height:22px;margin:0}
+.khp{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:66px;padding:0 10px;border-radius:22px;background:#fff;color:var(--mgreen);font-weight:700;font-size:15px;text-decoration:none;border:2px solid #a9e6cf}
 .mslrow #mpos{margin:0;white-space:nowrap;font-size:13px;color:#d8f1e7}
 .mrow2{display:flex;justify-content:space-around;align-items:center;margin-top:6px;direction:rtl}
 .rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--mgreen2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -172,6 +173,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mbar p{margin:2px 0}
 .mlist{position:absolute;left:0;right:0;top:0;bottom:0;background:#fffdfb;overflow:auto;padding:0 14px 30px;z-index:3}
 .mlist .mtop{position:sticky;top:0;background:#fffdfb}
+.ayn{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin:0 4px;border:1px solid var(--teal);border-radius:50%;font-size:.62em;line-height:1;color:var(--teal);vertical-align:middle}
 .cnt{display:inline-block;white-space:nowrap;margin:2px 0 6px;padding:2px 12px;border:1px solid var(--teal);border-radius:14px;background:#f7f2ef;color:var(--deep);font-size:14px;font-weight:700}
 .thbadge{display:inline-block;margin:2px 0 6px;padding:2px 12px;border:1px solid var(--teal);border-radius:14px;background:#f7f2ef;color:var(--deep);font-size:14px;font-weight:700}
 
@@ -337,7 +339,7 @@ function prayerHTML(dk,today){
 }
 function adhkarHTML(){
  const A=C.adhkarSection||{items:[]},it=A.items||[];
- const blk=(t,w,ev)=>`<h2>${esc(t)}</h2><p class="small">${esc(w)}</p>`+it.map(x=>`<figure><b>${esc(ev&&x.altTitle?x.altTitle:x.title)}</b>${x.count?`<span class="cnt">${esc(x.count)}</span>`:''}<blockquote>${esc(ev&&x.alt?x.alt:x.text)}</blockquote><figcaption>${esc(x.src)}</figcaption></figure>`).join('');
+ const blk=(t,w,ev)=>`<h2>${esc(t)}</h2><p class="small">${esc(w)}</p>`+it.map(x=>`<figure><b>${esc(ev&&x.altTitle?x.altTitle:x.title)}</b>${x.count?`<span class="cnt">${esc(x.count)}</span>`:''}<blockquote>${esc(ev&&x.alt?x.alt:x.text).replace(/\uFD3F([\u0660-\u0669]+)\uFD3E/g,'<span class="ayn">$1</span>')}</blockquote><figcaption>${esc(x.src)}</figcaption></figure>`).join('');
  return blk('أذكار الصباح','من بعد الفجر لحد الضحى',false)+blk('أذكار المساء','من بعد العصر لحد المغرب',true)+`<p class="small">${esc(A.note||'')}</p>`;
 }
 // ===== القرآن الكريم والورد =====
@@ -886,13 +888,12 @@ function quranReader(sn,ay){
   <button type="button" class="ib" data-m="locate" aria-label="روح لمكانك (الختمة أو العلامة)">${MI(MIC.loc)}</button>
   <button type="button" class="ib" data-m="night" aria-label="الوضع الليلي">${nightGet()?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI(MIC.moon)}</button>
   <a class="ib" href="#/s/lessons" aria-label="الدروس">${MI(MIC.notes)}</a>
-  <a class="ib" href="${khActive()?'#/khatma':'#/khatma/new'}" aria-label="${khActive()?'الختمة':'ابدأ ختمة'}">${MI(MIC.kh)}</a>
   <button type="button" class="ib" data-m="bm" aria-label="إضافة علامة للقراءة">${MI(MIC.bm)}</button>
  </div>
  <div class="mpager" id="mpager" dir="rtl"></div>
  <div class="mbar2">
   <div class="mnote"><div id="tjbox"></div><p class="small" id="tjstat"></p></div>
-  <div class="mslrow"><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
+  <div class="mslrow"><a class="khp" href="${khActive()?'#/khatma':'#/khatma/new'}">الختمة</a><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
   <div class="mrow2">
    <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
    <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
