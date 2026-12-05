@@ -296,6 +296,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .lprog span{margin:0;white-space:nowrap}
 .lbar{flex:1;height:10px;border-radius:6px;background:#e9e4e1;overflow:hidden}
 .lbar i{display:block;height:100%;background:var(--teal)}
+.lnew{flex:none;border:1px solid var(--teal);background:#eef7f3;color:var(--deep);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1770,11 +1771,39 @@ function installPage(){
  return `<h1>تثبيت التطبيق</h1><p>رفيق رمضان بيتثبّت على الموبايل ويشتغل بدون نت بعد أول فتحة.</p>${isIOS?ios+warn+and:and+warn+ios}<p class="row"><button type="button" class="btn" data-instskip="1">كمّل في المتصفح</button></p>`;
 }
 const LESSONS=()=>{const s=SEC.find(x=>x.id==='lessons');return s&&Array.isArray(s.lessons)?s.lessons:[]};
-const LSKEY='ramadan.lessons.v1';
+const LSKEY='ramadan.lessons.v1',REMKEY='ramadan.lessons.remote.v1',SEEKEY='ramadan.lessons.seen.v1';
 let LS=(()=>{try{const v=JSON.parse(localStorage.getItem(LSKEY));if(v&&Array.isArray(v.items))return {items:v.items}}catch(e){}return {items:[]}})();
-let lt=null,LEDIT=null,LDEL=null;
+let REM=(()=>{try{const v=JSON.parse(localStorage.getItem(REMKEY));if(v&&Array.isArray(v.items))return v}catch(e){}return {at:0,items:[]}})();
+let SEEN=(()=>{try{const v=JSON.parse(localStorage.getItem(SEEKEY));return Array.isArray(v)?v:[]}catch(e){}return []})();
+let lt=null,LEDIT=null,LDEL=null,RFETCH=false;
 const lsave=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(LS))}catch(e){}};
+const seenSave=()=>{try{localStorage.setItem(SEEKEY,JSON.stringify(SEEN))}catch(e){}};
 const lfind=id=>LS.items.find(x=>x.id===id);
+function lessonsMerge(list){
+ const prev={};LS.items.forEach(x=>{if(x.rid)prev[x.rid]=x});
+ const own=LS.items.filter(x=>!x.rid);
+ const rem=list.map(it=>{
+  const cur=prev[it.id];
+  if(cur){if(it.title)cur.title=it.title;if(it.src!==undefined)cur.src=it.src||'';if(it.link!==undefined)cur.link=it.link||'';return cur}
+  return {id:'r'+it.id,rid:it.id,title:it.title||'درس',src:it.src||'',link:it.link||'',done:false,sum:'',at:Date.now()};
+ });
+ LS.items=rem.concat(own);lsave();
+}
+function lessonsRefresh(force){
+ if(!navigator.onLine||RFETCH)return;
+ if(!force&&REM.at&&Date.now()-REM.at<21600000)return;
+ RFETCH=true;
+ fetch('durus/lessons.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  RFETCH=false;
+  if(d&&Array.isArray(d.items)){
+   REM={at:Date.now(),items:d.items};
+   try{localStorage.setItem(REMKEY,JSON.stringify(REM))}catch(e){}
+   lessonsMerge(d.items);
+   const ae=document.activeElement,tg=ae&&ae.tagName;
+   if(location.hash.indexOf('#/s/lessons')===0&&tg!=='INPUT'&&tg!=='TEXTAREA')render(true);
+  }
+ }).catch(()=>{RFETCH=false});
+}
 function lessonsAdd(){
  const a=document.getElementById('ltitle'),b=document.getElementById('lsrc');
  const ti=a?String(a.value||'').trim():'',sr=b?String(b.value||'').trim():'';
@@ -1793,22 +1822,27 @@ function lessonsSave(id){
 function lessonsHTML(){
  const it=LS.items,dn=it.filter(x=>x.done).length,pc=it.length?Math.round(dn*100/it.length):0;
  const head=it.length?`<div class="lprog"><span class="small">خلصت ${n(dn)} من ${n(it.length)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>`:'';
+ const upd=`<div class="row" style="margin:4px 0 8px"><button type="button" class="btn" data-lref="1">تحديث الدروس</button><span class="small" style="margin:0;align-self:center">${navigator.onLine?'الدروس المنشورة بتوصل لوحدها لما يكون فيه نت':'مفيش نت دلوقتي، واللي نزل محفوظ على جهازك'}</span></div>`;
  const form=`<div class="note" style="margin-top:16px"><h2>أضف درس</h2><p class="small">اكتب اسم الدرس، والشيخ أو المصدر لو عايز.</p>
  <input class="lin" id="ltitle" placeholder="اسم الدرس" aria-label="اسم الدرس">
  <input class="lin" id="lsrc" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر">
  <div class="row"><button type="button" class="btn" data-ladd="1">أضف درس</button></div></div>`;
- if(!it.length)return form+`<p class="small">لسه مفيش دروس محفوظة. اكتب اسم أول درس فوق واضغط «أضف درس»، وبعد ما تسمعه علّم عليه واكتب اللي فهمته تحته. كل حاجة بتتحفظ على جهازك.</p>`;
+ if(!it.length)return head+upd+form+`<p class="small">لسه مفيش دروس. الدروس اللي بننزلها بتوصل لوحدها لما يكون فيه نت، وانت كمان تقدر تضيف درس من فوق، وتعلّم على اللي خلصته، وتكتب اللي فهمته تحته.</p>`;
  const cards=it.map(x=>{
   if(LEDIT===x.id)return `<div class="lcard"><input class="lin" id="etitle" value="${esc(x.title)}" aria-label="اسم الدرس"><input class="lin" id="esrc" value="${esc(x.src||'')}" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر"><div class="lbtns"><button type="button" class="btn" data-lsave="${esc(x.id)}">حفظ التعديل</button><button type="button" class="btn" data-lcancel="1">إلغاء</button></div></div>`;
+  const isNew=!!(x.rid&&SEEN.indexOf(x.rid)<0);
+  const mine=!x.rid;
   return `<div class="lcard${x.done?' done':''}">
-  <div class="ltop"><button type="button" class="check" data-ldone="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="خلصت الدرس"><span class="box">${x.done?'✓':''}</span></button><b>${esc(x.title)}</b></div>
+  <div class="ltop"><button type="button" class="check" data-ldone="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="خلصت الدرس"><span class="box">${x.done?'✓':''}</span></button><b>${esc(x.title)}</b>${isNew?`<button type="button" class="lnew" data-lseen="${esc(x.rid)}">جديد</button>`:''}</div>
   ${x.src?`<p class="small">${esc(x.src)}</p>`:''}
+  ${x.link?`<p class="small"><a href="${esc(x.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
   <textarea class="jbox lsum" data-lsum="${esc(x.id)}" rows="4" dir="rtl" placeholder="اكتب هنا اللي فهمته من الدرس" aria-label="ملخص الدرس">${esc(x.sum||'')}</textarea>
-  <div class="lbtns">${LDEL===x.id?`<button type="button" class="btn" data-ldelok="${esc(x.id)}">تأكيد الحذف</button><button type="button" class="btn" data-lcancel="1">إلغاء</button>`:`<button type="button" class="btn" data-ledit="${esc(x.id)}">تعديل</button><button type="button" class="btn" data-ldel="${esc(x.id)}">حذف</button>`}</div></div>`;
+  ${mine?`<div class="lbtns">${LDEL===x.id?`<button type="button" class="btn" data-ldelok="${esc(x.id)}">تأكيد الحذف</button><button type="button" class="btn" data-lcancel="1">إلغاء</button>`:`<button type="button" class="btn" data-ledit="${esc(x.id)}">تعديل</button><button type="button" class="btn" data-ldel="${esc(x.id)}">حذف</button>`}</div>`:''}</div>`;
  }).join('');
- return head+cards+form;
+ return head+upd+cards+form;
 }
 function lessonsPage(sc,i){
+ lessonsRefresh(false);
  const r=remOf(sc,i);
  return `<p><a class="back" href="#/">← الرجوع</a></p><h1>${esc(sc.title)}</h1>
  ${r?`<h2>تذكير اليوم</h2>${q(r)}`:''}
@@ -1998,8 +2032,10 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.thb){thAdd(b.dataset.thb)}
  else if(b.dataset.thr){thReset(b.dataset.thr)}
  else if(b.dataset.p){const t=P[b.dataset.pd]||(P[b.dataset.pd]={});if(t[b.dataset.p])delete t[b.dataset.p];else t[b.dataset.p]=true;psave()}
+ else if(b.dataset.lref){lessonsRefresh(true)}
+ else if(b.dataset.lseen){const rid=b.dataset.lseen;if(SEEN.indexOf(rid)<0){SEEN.push(rid);seenSave()}}
  else if(b.dataset.ladd){lessonsAdd()}
- else if(b.dataset.ldone){const x=lfind(b.dataset.ldone);if(x){x.done=!x.done;lsave()}LEDIT=null}
+ else if(b.dataset.ldone){const x=lfind(b.dataset.ldone);if(x){x.done=!x.done;lsave();if(x.done&&x.rid&&SEEN.indexOf(x.rid)<0){SEEN.push(x.rid);seenSave()}}LEDIT=null}
  else if(b.dataset.ledit){LEDIT=b.dataset.ledit;LDEL=null}
  else if(b.dataset.lcancel){LEDIT=null;LDEL=null}
  else if(b.dataset.lsave){lessonsSave(b.dataset.lsave)}
