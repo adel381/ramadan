@@ -554,3 +554,6 @@ window.ATHKAR = {
     { "id": "wad3-thawb", "title": "ما يقول إذا وضع ثوبه", "items": [] }
   ]
 };
+
+// صفحة التثبيت: رابط تحميل ملف الأندرويد (APK). غيّره لما يتنزل إصدار جديد.
+window.INSTALL = { "apk": "app/RamadanPrep-1.2f.apk" };
