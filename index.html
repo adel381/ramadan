@@ -282,6 +282,20 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 #gear:active{transform:scale(.95)}
 .night #gear{background:rgba(22,26,24,.94);color:#ece6d2;border-color:#2c3a34}
 .night .warn{color:#ff9a8a}
+.lcard{border:1px solid var(--hair);border-radius:10px;background:#fff;padding:12px 12px 6px;margin:12px 0}
+.lcard.done{border-color:var(--teal);background:#f6fbf9}
+.lin{width:100%;min-height:44px;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--hair);border-radius:8px;background:#fff;color:var(--ink);margin:6px 0}
+.lin:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.ltop{display:flex;align-items:center;gap:10px}
+.ltop b{flex:1;font-size:17px;line-height:1.6}
+.ltop .check{border:0;width:auto;min-height:0;padding:0}
+.lsum{min-height:96px;margin-top:8px}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.lbtns .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.lprog{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.lprog span{margin:0;white-space:nowrap}
+.lbar{flex:1;height:10px;border-radius:6px;background:#e9e4e1;overflow:hidden}
+.lbar i{display:block;height:100%;background:var(--teal)}
 </style>
 </head>
 <body>
@@ -1756,6 +1770,51 @@ function installPage(){
  return `<h1>تثبيت التطبيق</h1><p>رفيق رمضان بيتثبّت على الموبايل ويشتغل بدون نت بعد أول فتحة.</p>${isIOS?ios+warn+and:and+warn+ios}<p class="row"><button type="button" class="btn" data-instskip="1">كمّل في المتصفح</button></p>`;
 }
 const LESSONS=()=>{const s=SEC.find(x=>x.id==='lessons');return s&&Array.isArray(s.lessons)?s.lessons:[]};
+const LSKEY='ramadan.lessons.v1';
+let LS=(()=>{try{const v=JSON.parse(localStorage.getItem(LSKEY));if(v&&Array.isArray(v.items))return {items:v.items}}catch(e){}return {items:[]}})();
+let lt=null,LEDIT=null,LDEL=null;
+const lsave=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(LS))}catch(e){}};
+const lfind=id=>LS.items.find(x=>x.id===id);
+function lessonsAdd(){
+ const a=document.getElementById('ltitle'),b=document.getElementById('lsrc');
+ const ti=a?String(a.value||'').trim():'',sr=b?String(b.value||'').trim():'';
+ if(!ti){if(a){a.focus();a.style.borderColor='#b3261e'}return}
+ LS.items.push({id:'l'+Date.now().toString(36),title:ti,src:sr,done:false,sum:'',at:Date.now()});
+ lsave();LEDIT=null;LDEL=null;
+}
+function lessonsSave(id){
+ const x=lfind(id),a=document.getElementById('etitle'),b=document.getElementById('esrc');
+ if(!x)return;
+ const ti=a?String(a.value||'').trim():x.title;
+ if(!ti){if(a){a.focus();a.style.borderColor='#b3261e'}return}
+ x.title=ti;x.src=b?String(b.value||'').trim():x.src;
+ lsave();LEDIT=null;LDEL=null;
+}
+function lessonsHTML(){
+ const it=LS.items,dn=it.filter(x=>x.done).length,pc=it.length?Math.round(dn*100/it.length):0;
+ const head=it.length?`<div class="lprog"><span class="small">خلصت ${n(dn)} من ${n(it.length)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>`:'';
+ const form=`<div class="note" style="margin-top:16px"><h2>أضف درس</h2><p class="small">اكتب اسم الدرس، والشيخ أو المصدر لو عايز.</p>
+ <input class="lin" id="ltitle" placeholder="اسم الدرس" aria-label="اسم الدرس">
+ <input class="lin" id="lsrc" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر">
+ <div class="row"><button type="button" class="btn" data-ladd="1">أضف درس</button></div></div>`;
+ if(!it.length)return form+`<p class="small">لسه مفيش دروس محفوظة. اكتب اسم أول درس فوق واضغط «أضف درس»، وبعد ما تسمعه علّم عليه واكتب اللي فهمته تحته. كل حاجة بتتحفظ على جهازك.</p>`;
+ const cards=it.map(x=>{
+  if(LEDIT===x.id)return `<div class="lcard"><input class="lin" id="etitle" value="${esc(x.title)}" aria-label="اسم الدرس"><input class="lin" id="esrc" value="${esc(x.src||'')}" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر"><div class="lbtns"><button type="button" class="btn" data-lsave="${esc(x.id)}">حفظ التعديل</button><button type="button" class="btn" data-lcancel="1">إلغاء</button></div></div>`;
+  return `<div class="lcard${x.done?' done':''}">
+  <div class="ltop"><button type="button" class="check" data-ldone="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="خلصت الدرس"><span class="box">${x.done?'✓':''}</span></button><b>${esc(x.title)}</b></div>
+  ${x.src?`<p class="small">${esc(x.src)}</p>`:''}
+  <textarea class="jbox lsum" data-lsum="${esc(x.id)}" rows="4" dir="rtl" placeholder="اكتب هنا اللي فهمته من الدرس" aria-label="ملخص الدرس">${esc(x.sum||'')}</textarea>
+  <div class="lbtns">${LDEL===x.id?`<button type="button" class="btn" data-ldelok="${esc(x.id)}">تأكيد الحذف</button><button type="button" class="btn" data-lcancel="1">إلغاء</button>`:`<button type="button" class="btn" data-ledit="${esc(x.id)}">تعديل</button><button type="button" class="btn" data-ldel="${esc(x.id)}">حذف</button>`}</div></div>`;
+ }).join('');
+ return head+cards+form;
+}
+function lessonsPage(sc,i){
+ const r=remOf(sc,i);
+ return `<p><a class="back" href="#/">← الرجوع</a></p><h1>${esc(sc.title)}</h1>
+ ${r?`<h2>تذكير اليوم</h2>${q(r)}`:''}
+ ${lessonsHTML()}
+ <p><a class="back" href="#/">← الرجوع</a></p>`;
+}
 const DEFAULT_ATHKAR={categories:[{id:'sabah',title:'أذكار الصباح',items:[]},{id:'masa',title:'أذكار المساء',items:[]},{id:'ba3d-salah',title:'الأذكار بعد السلام من الصلاة',items:[]},{id:'nawm',title:'أذكار النوم',items:[]},{id:'istiqaz',title:'أذكار الاستيقاظ من النوم',items:[]},{id:'thawb',title:'دعاء لبس الثوب',items:[]},{id:'thawb-jadid',title:'دعاء لبس الثوب الجديد',items:[]},{id:'li-man-labis',title:'الدعاء لمن لبس ثوبًا جديدًا',items:[]},{id:'wad3-thawb',title:'ما يقول إذا وضع ثوبه',items:[]}]};
 const ATHKAR=()=>{const a=window.ATHKAR;return a&&Array.isArray(a.categories)&&a.categories.length?a:DEFAULT_ATHKAR};
 let TCUR='';
@@ -1820,6 +1879,7 @@ function prepHTML(id,dk){
  return ni+(ix.length?`<h2>جهّز نفسك</h2><p class="small">اقتراحات عملية للتحضير، مش نصوص شرعية.</p>${ix.map(i=>check('b'+i,B[i])).join('')}`:'');
 }
 function secPage(sc,i,day){
+ if(sc.id==='lessons')return lessonsPage(sc,i);
  const today=cairoKey(),dk=/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day:today,jd=J[sc.id]||{},past=Object.keys(jd).filter(k=>k<today&&jd[k]&&jd[k].trim()).sort().reverse();
  const r=remOf(sc,i),f=(Array.isArray(sc.fadl)?sc.fadl:[]).filter(x=>!r||x.text!==r.text),lk=Array.isArray(sc.lessons)?sc.lessons:[];
  return `<p><a class="back" href="#/">← الرجوع</a></p><h1>${esc(sc.title)}</h1>
@@ -1938,7 +1998,13 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.thb){thAdd(b.dataset.thb)}
  else if(b.dataset.thr){thReset(b.dataset.thr)}
  else if(b.dataset.p){const t=P[b.dataset.pd]||(P[b.dataset.pd]={});if(t[b.dataset.p])delete t[b.dataset.p];else t[b.dataset.p]=true;psave()}
- else if(b.dataset.c){st.checks[b.dataset.c]=!st.checks[b.dataset.c];save()}
+ else if(b.dataset.ladd){lessonsAdd()}
+ else if(b.dataset.ldone){const x=lfind(b.dataset.ldone);if(x){x.done=!x.done;lsave()}LEDIT=null}
+ else if(b.dataset.ledit){LEDIT=b.dataset.ledit;LDEL=null}
+ else if(b.dataset.lcancel){LEDIT=null;LDEL=null}
+ else if(b.dataset.lsave){lessonsSave(b.dataset.lsave)}
+ else if(b.dataset.ldel){LDEL=b.dataset.ldel;LEDIT=null}
+ else if(b.dataset.ldelok){LS.items=LS.items.filter(y=>y.id!==b.dataset.ldelok);lsave();LDEL=null} else if(b.dataset.c){st.checks[b.dataset.c]=!st.checks[b.dataset.c];save()}
  else if(b.dataset.o!==undefined){st.offset=+b.dataset.o;save()}
  else if(b.dataset.d){open=+b.dataset.d}
  render(true);
@@ -1947,8 +2013,9 @@ document.getElementById('app').addEventListener('click',e=>{if(e.target.closest(
 let jt=null,jpend=null;
 const jflush=()=>{if(!jpend)return;const t=jpend;jpend=null;clearTimeout(jt);J[t.id]=J[t.id]||{};if(t.v.trim())J[t.id][t.k]=t.v;else delete J[t.id][t.k];jsave();const e=document.getElementById('jstat');if(e)e.textContent=jerr?'تعذّر الحفظ على هذا المتصفح':'تم الحفظ على جهازك'};
 document.getElementById('app').addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
+ if(t.dataset.lsum){const x=lfind(t.dataset.lsum);if(x){x.sum=t.value;clearTimeout(lt);lt=setTimeout(lsave,400)}return}
  if(!t.dataset.j)return;jpend={id:t.dataset.j,k:t.dataset.k,v:t.value};const e2=document.getElementById('jstat');if(e2)e2.textContent='جاري الحفظ';clearTimeout(jt);jt=setTimeout(jflush,400)});
-document.getElementById('app').addEventListener('focusout',jflush);
+document.getElementById('app').addEventListener('focusout',()=>{jflush();clearTimeout(lt);lsave()});
 window.addEventListener('pagehide',jflush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)jflush()});
 window.addEventListener('hashchange',()=>{jflush();render()});
