@@ -588,7 +588,7 @@ function tjNorm(c){
  if(c==='\u0672'||c==='\u0670'||c==='\u06e7')return '\u0670';
  return c;
 }
-function tjColour(my,tj){
+function tjCls(my,tj){
  const P=tjParse(tj),A=[],AC=[];
  P.ch.forEach((c,i)=>{const k=tjNorm(c);if(k){A.push(k);AC.push(P.cl[i])}});
  const chars=[...my],B=[],BI=[];
@@ -608,9 +608,13 @@ function tjColour(my,tj){
  }
  const cls=new Array(chars.length).fill(null);
  BI.forEach((orig,idx)=>{cls[orig]=out[idx]});
+ return cls;
+}
+function tjRender(my,cls,st,en){
+ const chars=[...my];
  let html='',cur=undefined,buf='';
  const flush=()=>{if(!buf)return;html+=cur?`<span class="tj ${cur}">${esc(buf)}</span>`:esc(buf);buf=''};
- for(let k=0;k<chars.length;k++){
+ for(let k=st;k<en;k++){
   const c=cls[k]||null;
   if(c!==cur){flush();cur=c}
   buf+=chars[k];
@@ -618,6 +622,7 @@ function tjColour(my,tj){
  flush();
  return html;
 }
+function tjColour(my,tj){return tjRender(my,tjCls(my,tj),0,[...my].length)}
 async function loadTajweed(sn){
  if(TJ.data[sn]){paintTajweed(sn);return}
  if(TJ.busy[sn])return;
@@ -764,9 +769,9 @@ function mpAyahTokens(s,a){
  }
  const out=[];
  for(const [st,en] of mg){
-  let t=txt.slice(st,en);
-  if(out.length&&t==='يَاسِينَ'&&out[out.length-1].slice(-3)==='إِلْ'){out[out.length-1]=out[out.length-1]+' '+t;continue}
-  out.push(t);
+  const t=txt.slice(st,en);
+  if(out.length&&t==='يَاسِينَ'&&out[out.length-1].t.slice(-3)==='إِلْ'){const p=out[out.length-1];p.en=en;p.t=txt.slice(p.st,en);continue}
+  out.push({t:t,st:st,en:en});
  }
  return out;
 }
@@ -817,20 +822,12 @@ function mpFontSize(pw,ph){
 function mpBodyHTML(p,col){
  const counts=mpLineCounts(p.num);
  const textCounts=counts.filter(c=>c>0);
- const total=textCounts.reduce((x,y)=>x+y,0);
  const brk={};let acc=0;
  for(let i=0;i<textCounts.length-1;i++){acc+=textCounts[i];brk[acc]=1}
  const segs=mpSegs(p);
- const firstLineOf={};
- let li=0,seen=0;const zeroRun={};
- for(const sg of segs){
-  if(sg.a1!==1)continue;
-  // count zero lines preceding this segment's first word
-  let z=0;while(li+z<15&&counts[li+z]===0)z++;
-  zeroRun[sg.s]=z;
- }
- let body='',w=0,curSeg=0;
- const tj=col||null;
+ const zeroRun={};
+ {let li=0;for(const sg of segs){if(sg.a1!==1)continue;let z=0;while(li+z<15&&counts[li+z]===0)z++;zeroRun[sg.s]=z;li+=z;}}
+ let body='',w=0;
  for(const sg of segs){
   if(sg.a1===1){
    const z=zeroRun[sg.s]||0;
@@ -840,18 +837,17 @@ function mpBodyHTML(p,col){
   const t=window.QURAN.t[sg.s-1]||[];
   for(let a=sg.a1;a<=sg.a2;a++){
    const info=mpAyahInfo(sg.s,a);
-   let plain='';
+   const txt=t[a-1]||'';
+   let cls=null;
+   if(col&&col[sg.s]&&col[sg.s][a-1]){try{cls=tjCls(txt,col[sg.s][a-1])}catch(e){cls=null}}
+   let h='';
    for(let i=0;i<info.tks.length;i++){
-    if(brk[w])plain+='\u0001';
-    plain+=(i?' ':'')+info.tks[i];
+    if(i&&brk[w])h+='<br>';
+    const tk=info.tks[i];
+    h+=(i?' ':'')+(cls?tjRender(txt,cls,tk.st,tk.en):esc(tk.t));
     w++;
    }
-   const tjr=tj&&tj[sg.s]?tj[sg.s][a-1]:null;
-   let html;
-   if(tjr){try{html=tjColour(plain,tjr)}catch(e){html=esc(plain)}}
-   else html=esc(plain);
-   html=html.split('\u0001').join('<span class="lb"></span>');
-   body+='<span class="ay" data-s="'+sg.s+'" data-a="'+a+'" id="a'+sg.s+'_'+a+'">'+html+'<span class="an">'+n(a)+'</span></span>';
+   body+='<span class="ay" data-s="'+sg.s+'" data-a="'+a+'" id="a'+sg.s+'_'+a+'">'+h+'<span class="an">'+n(a)+'</span></span>';
   }
  }
  return body;
