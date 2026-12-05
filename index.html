@@ -887,7 +887,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='aurec'){if(b.dataset.id!==RECID){mpAudStop();recSet(b.dataset.id);auSheetRefresh()}}
  else if(m==='aurep'){MPA.rep=+b.dataset.v;MPA.rc=0;auSaveRep();auSheetRefresh()}
  else if(m==='auloop'){MPA.loop=!MPA.loop;auSaveRep();auSheetRefresh()}
- else if(m==='audsize'){const s=mpMS.s;audSetProg('بيحسب الحجم',0,1);audHead(s).then(b2=>{AUD[s]=Object.assign({},AUD[s],{bytes:b2});audSave();auSheetRefresh()}).catch(()=>auSt('تعذّر حساب الحجم. جرّب تاني.',1))}
+ else if(m==='audsize'){const s=mpMS.s;audSetProg('بيحسب الحجم',0,1);audHead(s).then(b2=>{AUD[audKey(s)]=Object.assign({},AUD[audKey(s)],{bytes:b2});audSave();auSheetRefresh()}).catch(()=>auSt('تعذّر حساب الحجم. جرّب تاني.',1))}
  else if(m==='audl'){audDownload(mpMS.s)}
  else if(m==='audel'){audDelete(mpMS.s)}
  else if(/^kh(act|done|open|ren|del)$/.test(m)){khDo(m,b);return}
