@@ -496,7 +496,7 @@ function adjStepper(p){const k=p[0],a=adjOf(k);return `<div class="srow" style="
 function settingsHTML(){
  const sh=devShift();
  setTimeout(()=>{loadVoices()},0);
- return `<p><a class="back" href="#/s/prayer">← الرجوع للصلاة</a></p><h1>إعدادات المواقيت والأذان</h1>
+ return `<p><a class="back" href="#/" data-sback="1">← الرجوع</a></p><h1>إعدادات المواقيت والأذان</h1>
  <h3>المدينة</h3>
  <p class="small">المواقيت دلوقتي على: <b>${esc(placeName())}</b></p>
  <p><button type="button" class="btn" data-loc="1">استخدم موقعي الحالي</button>${SETT.loc?' <button type="button" class="btn" data-loc="0">إلغاء الموقع</button>':''}</p>
@@ -571,7 +571,12 @@ function geoLoc(){
  },err=>{if(st)st.textContent='مش قادر أجيب موقعك. اختار مدينتك من اللستة أو دوّر عليها.';},{timeout:10000,maximumAge:600000,enableHighAccuracy:false});
 }
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cityq'&&e.key==='Enter'){e.preventDefault();citySearch()}});
-(function(){const g=document.getElementById('gear');if(g)g.addEventListener('click',()=>{if(location.hash==='#/settings')return;location.hash='#/settings'})})();
+document.addEventListener('click',e=>{
+ const sb=e.target.closest&&e.target.closest('[data-sback]');
+ if(sb){e.preventDefault();if(history.length>1)history.back();else location.hash='#/';return}
+ const g=e.target.closest&&e.target.closest('#gear');
+ if(g&&location.hash!=='#/settings')location.hash='#/settings';
+});
 function prayerHTML(dk,today){
  const fs=PR.fard||[],ad=PR.adhkar||[],dp=pctDay(dk);
  const past=Object.keys(P).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<today&&Object.keys(P[k]||{}).length).sort().reverse().slice(0,14);
