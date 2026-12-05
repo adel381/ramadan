@@ -389,7 +389,7 @@ function khPlanOf(c){
  const S=c.from,E=c.to,tot=E-S+1,st=c.start||cairoKey(),today=dnum(cairoKey());
  const dates=khDates(st,Math.max(1,c.days),c.rd),ns=Math.max(1,Math.min(dates.length||1,tot));
  const pos=Math.min(Math.max(c.pos||0,0),tot);
- let d=1;for(let i=1;i<=ns;i++){const f0=S+Math.floor((i-1)*tot/ns);if(f0<=pos)d=i}
+ let d=1;for(let i=1;i<=ns;i++){const f0=Math.floor((i-1)*tot/ns);if(f0<=pos)d=i}
  if(pos>=tot)d=ns;
  const from=S+Math.floor((d-1)*tot/ns),to=d>=ns?E:S+Math.floor(d*tot/ns)-1;
  const done=c.last===cairoKey(),fin=pos>=tot;
