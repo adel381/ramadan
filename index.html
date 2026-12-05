@@ -44,6 +44,17 @@ figcaption{font-size:12px;color:var(--ink2);line-height:1.7}
 @media (max-width:400px){.big{font-size:60px}blockquote{font-size:19px}}
 a{color:var(--deep)}
 .secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sec{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--hair);border-radius:8px;text-decoration:none;color:var(--deep);font-weight:700;background:#f9f8f7}.back{text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;border:1px solid var(--hair);border-radius:12px;background:#f9f8f7;text-decoration:none;color:var(--deep);font-weight:700;font-size:15px;text-align:center;line-height:1.4}.tile .ic{font-size:30px;line-height:1.1;display:flex;align-items:center;justify-content:center;height:32px;color:var(--teal)}
+.jbox{width:100%;min-height:160px;padding:12px;font:inherit;font-size:16px;line-height:1.9;border:1px solid var(--hair);border-radius:8px;background:#fff;color:var(--ink);resize:vertical}.jbox:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.plist{display:flex;flex-direction:column;gap:6px}.pday{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--hair);border-radius:8px;text-decoration:none;color:var(--ink);min-height:44px}.pday span{font-size:13px;color:var(--ink2)}
+blockquote{white-space:pre-line}
+.pcard{border:1px solid var(--hair);border-radius:12px;padding:10px 14px 12px;margin:12px 0;background:#fff}
+.phead2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
+.pct{color:var(--teal);font-weight:700;font-size:18px}
+.pbar{height:8px;border-radius:6px;background:#eee9e6;overflow:hidden;margin:2px 0 8px}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:6px;transition:width .2s}
+.psub{font-size:13px;color:var(--ink2);margin:12px 0 0}
+.pcard .check{font-size:14px;min-height:44px}
 </style>
 </head>
 <body>
@@ -56,13 +67,65 @@ const n=x=>nf.format(x);
 const BASE={y:C.startDate.year,m:C.startDate.month,d:C.startDate.day};
 const L=k=>Array.isArray(C[k])?C[k]:[];
 const SEC=L('sections');
+const SVG=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS={
+ fasting:SVG('<path d="M20.4 14.6A8.6 8.6 0 1 1 9.4 3.6a7 7 0 0 0 11 11z" fill="currentColor" stroke="none"/>'),
+ prayer:SVG('<path d="M12 3.6c-2.3 1.7-3.6 3.4-3.6 5 0 1.6 1.6 2.8 3.6 2.8s3.6-1.2 3.6-2.8c0-1.6-1.3-3.3-3.6-5z" fill="currentColor" stroke="none"/><path d="M5.5 20v-6h13v6"/><path d="M3.5 20h17"/>'),
+ adhkar:SVG('<circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/><circle cx="5.5" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M12 16.5v4"/>'),
+ charity:SVG('<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>'),
+ lessons:SVG('<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>'),
+ knowledge:SVG('<path d="M12 3.5a5.5 5.5 0 0 1 3.2 10c-.5.4-.8 1-.8 1.6v.4h-4.8v-.4c0-.6-.3-1.2-.8-1.6A5.5 5.5 0 0 1 12 3.5z"/><path d="M10 18.5h4"/>')
+};
+const cairoKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dateAr=k=>{const p=k.split('-').map(Number);return new Intl.DateTimeFormat('ar-EG',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(Date.UTC(p[0],p[1]-1,p[2])))};
+let J={};try{J=JSON.parse(localStorage.getItem('ramadan.journal.v1'))||{}}catch(e){J={}}
+let jerr=false;
+const jsave=()=>{try{localStorage.setItem('ramadan.journal.v1',JSON.stringify(J));jerr=false}catch(e){jerr=true}};
+let P={};try{P=JSON.parse(localStorage.getItem('ramadan.prayers.v1'))||{}}catch(e){P={}}
+const psave=()=>{try{localStorage.setItem('ramadan.prayers.v1',JSON.stringify(P))}catch(e){}};
+const PR=C.prayer||{fard:[],adhkar:[]};
+const ptick=(dk,k)=>!!((P[dk]||{})[k]);
+function pctFor(dk,f){const ad=PR.adhkar||[],sn=f.sunan||[],ns=sn.length;let s=ptick(dk,f.id)?50:0;if(ns)s+=25*(sn.filter((_,i)=>ptick(dk,f.id+'.s'+i)).length/ns);const wA=ns?25:50;if(ad.length)s+=wA*(ad.filter((_,i)=>ptick(dk,f.id+'.a'+i)).length/ad.length);return Math.round(s)}
+function pctDay(dk){const fs=PR.fard||[];return fs.length?Math.round(fs.reduce((a,f)=>a+pctFor(dk,f),0)/fs.length):0}
+const pn=x=>n(x)+'٪';
+const pcheck=(dk,k,l)=>`<button type="button" class="check" data-p="${esc(k)}" data-pd="${esc(dk)}" aria-pressed="${ptick(dk,k)}"><span class="box">${ptick(dk,k)?'✓':''}</span><span>${esc(l)}</span></button>`;
+function prayerHTML(dk,today){
+ const fs=PR.fard||[],ad=PR.adhkar||[],dp=pctDay(dk);
+ const past=Object.keys(P).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<today&&Object.keys(P[k]||{}).length).sort().reverse().slice(0,14);
+ let h=`<h2>سجل الصلوات</h2><p class="small">${esc(dateAr(dk))}${dk!==today?` · <a href="#/s/prayer">الرجوع لليوم</a>`:''}</p>
+ <div class="phead2"><b>إنجاز اليوم</b><span class="pct">${pn(dp)}</span></div><div class="pbar"><i style="width:${dp}%"></i></div>
+ <p class="small">كل صلاة ليها نسبة: الصلاة نفسها ٥٠٪، وسننها ٢٥٪، وأذكار بعدها ٢٥٪. الصلاة اللي ملهاش سنن: ٥٠٪ للصلاة و٥٠٪ للأذكار.</p>`;
+ h+=fs.map(f=>{const pc=pctFor(dk,f);return `<div class="pcard"><div class="phead2"><b>${esc(f.title)}</b><span class="pct">${pn(pc)}</span></div><div class="pbar"><i style="width:${pc}%"></i></div>
+ ${pcheck(dk,f.id,'صليت '+f.title)}
+ ${(f.sunan||[]).map((s,i)=>pcheck(dk,f.id+'.s'+i,s.title)).join('')}
+ <div class="psub">أذكار بعد الصلاة</div>${ad.map((a,i)=>pcheck(dk,f.id+'.a'+i,a.title)).join('')}</div>`}).join('');
+ h+=`<h3>نصوص أذكار بعد الصلاة</h3>`+ad.map(a=>`<figure><b>${esc(a.title)} · ${esc(a.count||'')}</b><blockquote>${esc(a.text)}</blockquote><figcaption>${esc(a.src)}</figcaption></figure>`).join('');
+ h+=`<p class="small">${esc(PR.sunanNote||'')}</p>`;
+ if(past.length)h+=`<h3>أيام سابقة</h3><div class="plist">${past.map(k=>`<a class="pday" href="#/s/prayer/${k}"><b>${esc(dateAr(k))}</b><span>إنجاز اليوم ${pn(pctDay(k))}</span></a>`).join('')}</div>`;
+ return h;
+}
+function adhkarHTML(){
+ const A=C.adhkarSection||{items:[]},it=A.items||[];
+ const blk=(t,w,ev)=>`<h2>${esc(t)}</h2><p class="small">${esc(w)}</p>`+it.map(x=>`<figure><b>${esc(ev&&x.altTitle?x.altTitle:x.title)}${x.count?' · '+esc(x.count):''}</b><blockquote>${esc(ev&&x.alt?x.alt:x.text)}</blockquote><figcaption>${esc(x.src)}</figcaption></figure>`).join('');
+ return blk('أذكار الصباح','من بعد الفجر لحد الضحى',false)+blk('أذكار المساء','من بعد العصر لحد المغرب',true)+`<p class="small">${esc(A.note||'')}</p>`;
+}
+
 const dayIdx=Math.floor(cairoToday()/86400000);
 const remOf=(sc,i)=>{const r=Array.isArray(sc.reminders)?sc.reminders:[];return r.length?r[(dayIdx+i)%r.length]:null};
 const lnk=v=>/^https?:\/\//.test(v.url||'')?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title||v.url)}</a></p>`:'';
-function secPage(sc,i){
+function secPage(sc,i,day){
+ const today=cairoKey(),dk=/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day:today,jd=J[sc.id]||{},past=Object.keys(jd).filter(k=>k<today&&jd[k]&&jd[k].trim()).sort().reverse();
  const r=remOf(sc,i),f=(Array.isArray(sc.fadl)?sc.fadl:[]).filter(x=>!r||x.text!==r.text),lk=Array.isArray(sc.links)?sc.links:[];
  return `<p><a class="back" href="#/">← الرجوع</a></p><h1>${esc(sc.title)}</h1>
  ${r?`<h2>تذكير اليوم</h2>${q(r)}`:''}
+ ${sc.id==='prayer'?prayerHTML(dk,today):''}
+ ${sc.id==='adhkar'?adhkarHTML():''}
+ <h2>ملخص ${dk===today?'اليوم':'يوم'}</h2>
+ <p class="small">${esc(dateAr(dk))}${dk!==today?` · <a href="#/s/${esc(sc.id)}">الرجوع لليوم</a>`:''}</p>
+ <p>${esc(sc.journalPrompt||'اكتب ملخصك هنا')}</p>
+ <textarea class="jbox" data-j="${esc(sc.id)}" data-k="${dk}" rows="7" dir="rtl" placeholder="اكتب هنا" aria-label="ملخص اليوم">${esc(jd[dk]||'')}</textarea>
+ <p class="small" id="jstat">${jerr?'تعذّر الحفظ على هذا المتصفح':'بيتحفظ لوحده على جهازك وأنت بتكتب'}</p>
+ ${past.length?`<h3>الأيام السابقة</h3><div class="plist">${past.map(k=>`<a class="pday" href="#/s/${esc(sc.id)}/${k}"><b>${esc(dateAr(k))}</b><span>${esc(jd[k].trim().split('\n')[0].slice(0,60))}</span></a>`).join('')}</div>`:''}
  ${sc.id==='lessons'?`<h2>دروسي</h2>${lk.length?lk.map(lnk).join(''):`<p class="small">${esc(sc.intro||'لسه مفيش دروس هنا. ابعت الدرس ورابطه عشان يتضاف.')}</p>`}`:''}
  ${f.length?`<h2>الفضل</h2>${qs(f)}`:''}
  <p><a class="back" href="#/">← الرجوع</a></p>`;
@@ -78,10 +141,11 @@ const quote=(k,t,s)=>`<figure><b>${esc(k||'')}</b><blockquote>${esc(t||'')}</blo
 const q=i=>quote(i.kind,i.text,i.source);
 const qs=a=>a.map(q).join('');
 const check=(id,l)=>`<button type="button" class="check" data-c="${id}" aria-pressed="${!!st.checks[id]}"><span class="box">${st.checks[id]?'✓':''}</span><span>${esc(l)}</span></button>`;
-function render(){
- const hm=location.hash.match(/^#\/s\/(\w+)/);
+function render(keep){
+ const ky=keep?window.scrollY:0;
+ const hm=location.hash.match(/^#\/s\/(\w+)(?:\/(\d{4}-\d{2}-\d{2}))?/);
  const idx=hm?SEC.findIndex(x=>x.id===hm[1]):-1;
- if(idx>=0){document.getElementById('app').innerHTML=secPage(SEC[idx],idx);window.scrollTo(0,0);return}
+ if(idx>=0){document.getElementById('app').innerHTML=secPage(SEC[idx],idx,hm[2]);window.scrollTo(0,ky);return}
 
  const start=Date.UTC(BASE.y,BASE.m-1,BASE.d+st.offset);
  const diff=Math.round((start-cairoToday())/86400000);
@@ -93,12 +157,13 @@ function render(){
  const total=Array.from({length:30},(_,i)=>i+1).reduce((a,d)=>a+['q','f','s','d','c'].filter(k=>k!=='c'&&st.checks[`d${d}${k}`]).length,0);
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
  let h=`<h1>الاستعداد لرمضان ${n(1448)}</h1><div class="fact">${fact}</div>
+ ${SEC.length?`<div class="tiles">${SEC.map(sc=>`<a class="tile" href="#/s/${esc(sc.id)}"><span class="ic" aria-hidden="true">${ICONS[sc.id]||'•'}</span><span>${esc(sc.title)}</span></a>`).join('')}</div>`:''}
  <p>عدّاد تنازلي لرمضان وخطة يومية لثلاثين يومًا: ورد قرآن، صيام، صدقة، ودعاء.</p>
  <div class="count"><div class="big">${over?n(0):started?n(dayNum):n(diff)}</div><div class="sub">${over?'الشهر خلص، تقبّل الله منا ومنكم':started?'يوم من رمضان':'يوم على أول رمضان'}</div></div>
  <p>أول رمضان المتوقع: <strong>${startLabel}</strong></p>
  <p class="small">هذا الموعد حساب فلكي من المعهد القومي للبحوث الفلكية والجيوفيزيقية. التأكيد الرسمي برؤية الهلال مساء ليلة ${n(29)} شعبان من دار الإفتاء المصرية. لو اتأخر يوم، اضغط الزر.</p>
  <div class="row"><button type="button" class="btn" data-o="0" aria-pressed="${st.offset===0}">الاثنين ${n(8)} فبراير (المتوقع)</button><button type="button" class="btn" data-o="1" aria-pressed="${st.offset===1}">الثلاثاء ${n(9)} فبراير (لو اتأخر)</button></div>
- ${SEC.length?`<h2>تذكير اليوم</h2>${SEC.map((sc,i)=>{const r=remOf(sc,i);return r?`<p class="small"><a href="#/s/${esc(sc.id)}"><b>${esc(sc.title)}</b></a></p>${q(r)}`:''}).join('')}<h2>الأقسام</h2><div class="secs">${SEC.map(sc=>`<a class="sec" href="#/s/${esc(sc.id)}">${esc(sc.title)}</a>`).join('')}</div>`:''}
+ ${SEC.length?`<h2>تذكير اليوم</h2>${SEC.map((sc,i)=>{const r=remOf(sc,i);return r?`<p class="small"><a href="#/s/${esc(sc.id)}"><b>${esc(sc.title)}</b></a></p>${q(r)}`:''}).join('')}`:''}
  <h2>جهّز نفسك من دلوقتي</h2><p class="small">اقتراحات عملية للتحضير، مش نصوص شرعية.</p>${L('before').map((b,i)=>check('b'+i,b)).join('')}
  <h2>خطة اليوم ${n(sd)}</h2>
  <div class="days" role="group" aria-label="اختر اليوم">${Array.from({length:30},(_,i)=>i+1).map(d=>`<button type="button" class="day" data-d="${d}" aria-label="اليوم ${n(d)}" aria-pressed="${d===sd}">${n(d)}</button>`).join('')}</div>
@@ -117,16 +182,23 @@ function render(){
  ${L('videos').length?`<h2>فيديوهات</h2>${L('videos').map(v=>/^https?:\/\//.test(v.url||'')?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title||v.url)}</a></p>`:'').join('')}`:''}
  <div class="note"><b>المصادر</b><p class="small">الآيات من واجهة القرآن (api.alquran.cloud، رواية حفص، الرسم العثماني) وتمت مطابقتها مع api.quran.com. الأحاديث مطابقة لنصوص صحيح البخاري وسنن أبي داود وجامع الترمذي في موقعي sunnah.com وislamweb.net. موعد رمضان من المعهد القومي للبحوث الفلكية. التقسيم اليومي للأجزاء والصدقة اقتراحات عملية وليست أحكامًا.</p></div>
  <div class="close">تقبّل الله منا ومنكم صالح الأعمال.</div>`;
- const y=window.scrollY;document.getElementById('app').innerHTML=h;window.scrollTo(0,y);
+ const y=ky;document.getElementById('app').innerHTML=h;window.scrollTo(0,y);
 }
 document.getElementById('app').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.c){st.checks[b.dataset.c]=!st.checks[b.dataset.c];save()}
+ if(b.dataset.p){const t=P[b.dataset.pd]||(P[b.dataset.pd]={});if(t[b.dataset.p])delete t[b.dataset.p];else t[b.dataset.p]=true;psave()}
+ else if(b.dataset.c){st.checks[b.dataset.c]=!st.checks[b.dataset.c];save()}
  else if(b.dataset.o!==undefined){st.offset=+b.dataset.o;save()}
  else if(b.dataset.d){open=+b.dataset.d}
- render();
+ render(true);
 });
-window.addEventListener('hashchange',render);
+let jt=null,jpend=null;
+const jflush=()=>{if(!jpend)return;const t=jpend;jpend=null;clearTimeout(jt);J[t.id]=J[t.id]||{};if(t.v.trim())J[t.id][t.k]=t.v;else delete J[t.id][t.k];jsave();const e=document.getElementById('jstat');if(e)e.textContent=jerr?'تعذّر الحفظ على هذا المتصفح':'تم الحفظ على جهازك'};
+document.getElementById('app').addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.j)return;jpend={id:t.dataset.j,k:t.dataset.k,v:t.value};const e2=document.getElementById('jstat');if(e2)e2.textContent='جاري الحفظ';clearTimeout(jt);jt=setTimeout(jflush,400)});
+document.getElementById('app').addEventListener('focusout',jflush);
+window.addEventListener('pagehide',jflush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)jflush()});
+window.addEventListener('hashchange',()=>{jflush();render()});
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
