@@ -119,7 +119,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mend{justify-content:center}
 .mendb{text-align:center;padding:20px}
 .mendb .btn{display:inline-block;margin:6px;text-decoration:none;color:var(--ink)}
-.mbar{flex:none;border-top:1px solid var(--hair);background:#fffdfb;padding:6px 12px calc(8px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto}
+.mbar{flex:none;border-top:1px solid var(--hair);background:#fffdfb;padding:4px 10px calc(6px + env(safe-area-inset-bottom));max-height:34vh;overflow:auto}
 .mbar .row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .mbar .btn{text-decoration:none;color:var(--ink);font:inherit;font-size:14px;min-height:40px;padding:6px 10px}
 .mbar #mbmgo{border-color:var(--teal);color:var(--deep);font-weight:700}
@@ -497,9 +497,9 @@ function mpBmLabel(){
 }
 function mpRefresh(){
  const pos=document.getElementById('mpos');
- if(pos)pos.textContent='صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' في سورة '+ayNm(mpMS.s);
+ if(pos)pos.textContent='صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' في سورة '+ayNm(mpMS.s)+(BM?' · علامتك: '+mpBmLabel():'');
  const bb=document.getElementById('mbmgo');
- if(bb){bb.hidden=!BM;bb.textContent=BM?'كمّل من علامتك: '+mpBmLabel():''}
+ if(bb){bb.hidden=!BM;bb.textContent='علامتي';bb.title=mpBmLabel()}
  const gr=document.getElementById('mpgrid');if(gr&&gr.dataset.n!==String(mpMS.pages.length)){gr.dataset.n=String(mpMS.pages.length);gr.innerHTML=mpMS.pages.map((p,k)=>`<button type="button" class="btn" data-m="gopage" data-k="${k}">${n(k+1)}</button>`).join('')}
  document.querySelectorAll('.mpage .mbm').forEach(x=>{x.hidden=true});
  if(BM&&BM.s===mpMS.s){const k=mpPageOf(BM.a);const m=document.querySelector('.mpage[data-pg="'+k+'"] .mbm');if(m)m.hidden=false}
@@ -533,6 +533,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='goto')mpGoto(+b.dataset.s,+b.dataset.a);
  else if(m==='gopage'){mpClosePanels();mpGo(+b.dataset.k)}
  else if(m==='tab'){document.querySelectorAll('#mlist [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));document.querySelectorAll('#mlist .mtabbody').forEach(x=>{x.hidden=x.dataset.tb!==b.dataset.t})}
+ else if(m==='aud'){const p=document.getElementById('maudp');if(p)p.hidden=!p.hidden}
  else if(m==='play')mpAudToggle();
  else if(m==='aprev'||m==='anext')mpAudSkip(m==='anext'?1:-1);
  else if(m==='astop')mpAudStop();
@@ -635,15 +636,14 @@ function quranReader(sn,ay){
  return `<div class="mreader" id="mreader">
  <div class="mtop"><a class="back" href="#/">← الرئيسية</a><b>سورة ${esc(ayNm(sn))}</b><button type="button" class="btn" data-m="list">السور</button></div>
  <div class="mpager" id="mpager" dir="rtl"></div>
- <div class="mbar"><div id="tjbox"></div><p class="small" id="tjstat"></p><p class="small" id="mpos"></p>
-  <div class="row"><button type="button" class="btn" data-m="open" data-p="msearch">بحث عن آية</button><a class="btn" href="#/s/quran">${W.mode?'الختمة':'إضافة ختمة'}</a><button type="button" class="btn" data-m="open" data-p="mlist">الفهرس</button><button type="button" class="btn" data-m="bm">إضافة علامة للقراءة</button></div>
-  <div class="row"><button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></div>
-  <div class="maud"><button type="button" class="btn" id="mplay" data-m="play">تشغيل</button><button type="button" class="btn" data-m="aprev" aria-label="الآية السابقة">السابقة</button><button type="button" class="btn" data-m="anext" aria-label="الآية التالية">التالية</button><button type="button" class="btn" data-m="astop">إيقاف</button><span class="st" id="maust">${mpRec()?'القارئ: '+esc(mpRec().name||''):'القارئ لسه ما اتحددش'}</span></div>
-  <div class="row"><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></div>
-  <p class="small">اسحب يمين لشمال عشان تقلب الصفحة. اضغط على أي آية: أحكام التجويد فيها بتظهر، وعلامة القراءة والصوت بيبدأوا منها.</p></div>
+ <div class="mbar"><div id="tjbox"></div><p class="small" id="tjstat"></p>
+  <div class="row"><button type="button" class="btn" data-m="open" data-p="msearch">بحث عن آية</button><button type="button" class="btn" data-m="open" data-p="mlist">الفهرس</button><a class="btn" href="#/s/quran">${W.mode?'الختمة':'إضافة ختمة'}</a><button type="button" class="btn" data-m="aud">صوت المنشاوي</button></div>
+  <div class="row"><button type="button" class="btn" data-m="bm">إضافة علامة للقراءة</button><button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></div>
+  <div class="maud" id="maudp" hidden><button type="button" class="btn" id="mplay" data-m="play">تشغيل</button><button type="button" class="btn" data-m="aprev" aria-label="الآية السابقة">السابقة</button><button type="button" class="btn" data-m="anext" aria-label="الآية التالية">التالية</button><button type="button" class="btn" data-m="astop">إيقاف</button><span class="st" id="maust">${mpRec()?'القارئ: '+esc(mpRec().name||''):'القارئ لسه ما اتحددش'}</span></div>
+  <p class="small" id="mpos"></p></div>
  <div class="mpanel" id="msearch" hidden><div class="mtop"><b>بحث عن آية</b><button type="button" class="btn" data-m="close">إغلاق</button></div><input type="search" class="msq" id="msq" placeholder="اكتب كلمة أو جزء من آية" aria-label="بحث عن آية" autocomplete="off"><div id="msres"></div></div>
  <div class="mpanel" id="mlist" hidden><div class="mtop"><b>الفهرس</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
-  <div class="mtabs"><button type="button" class="btn" data-m="tab" data-t="s" aria-pressed="true">السور</button><button type="button" class="btn" data-m="tab" data-t="j" aria-pressed="false">الأجزاء</button><button type="button" class="btn" data-m="tab" data-t="p" aria-pressed="false">الصفحات</button></div>
+  <p class="small"><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></p><p class="small">اسحب يمين لشمال عشان تقلب الصفحة. اضغط على أي آية: أحكام التجويد فيها بتظهر، وعلامة القراءة والصوت بيبدأوا منها.</p><div class="mtabs"><button type="button" class="btn" data-m="tab" data-t="s" aria-pressed="true">السور</button><button type="button" class="btn" data-m="tab" data-t="j" aria-pressed="false">الأجزاء</button><button type="button" class="btn" data-m="tab" data-t="p" aria-pressed="false">الصفحات</button></div>
   <div class="mtabbody" data-tb="s"><div class="slist">${window.QURAN.n.map((nm,i)=>`<a class="srow" href="#/q/${i+1}"><span class="sn">${n(i+1)}</span><span>${esc(sname(i+1))}</span></a>`).join('')}</div>${tjLegend()}</div>
   <div class="mtabbody" data-tb="j" hidden><div class="mgrid">${(window.QURAN.j||[]).map(x=>`<button type="button" class="btn" data-m="goto" data-s="${x[1]}" data-a="${x[2]}">${n(x[0])}</button>`).join('')}</div><p class="small">رقم الجزء. بيفتح أول آية في الجزء.</p></div>
   <div class="mtabbody" data-tb="p" hidden><p class="small">صفحات سورة ${esc(ayNm(sn))}. الصفحة بتتحسب على حجم شاشتك، وكل سورة بتبدأ من صفحة ${n(1)}.</p><div class="mgrid" id="mpgrid"></div></div>
