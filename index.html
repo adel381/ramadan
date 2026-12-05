@@ -146,6 +146,36 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .maud .st.bad{color:#b3261e;font-weight:700}
 .mbar .btn[disabled]{opacity:.5}
 .mush .ay.playing{background:#e6f3ee;box-shadow:inset 0 0 0 2px #9cccbc}
+
+.ring{flex:none;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--kc,var(--teal)) calc(var(--p)*1%),var(--hair) 0);display:flex;align-items:center;justify-content:center}
+.ring i{font-style:normal;width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:17px;white-space:nowrap;font-size:16px}
+.khc{border:1px solid var(--hair);border-right:6px solid var(--kc,var(--teal));border-radius:14px;background:#fff;padding:14px;margin:12px 0}
+.khc.mini{padding:10px 14px}
+.khh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.khh b{font-size:18px;color:var(--deep)}
+.khm{display:flex;align-items:center;gap:14px;margin:10px 0}
+.khm .col{flex:1;min-width:0}
+.badge{display:inline-block;padding:2px 12px;border-radius:14px;background:#f7f2ef;border:1px solid var(--kc,var(--teal));color:var(--deep);font-weight:700;font-size:14px}
+.khbig{display:block;width:100%;min-height:54px;margin:12px 0 4px;border:0;border-radius:12px;background:var(--kc,var(--teal));color:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.khbig[disabled]{background:var(--hair);color:var(--deep)}
+.khplus{width:44px;min-height:44px;border-radius:50%;font-size:26px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.aref{color:var(--deep);text-decoration:underline;text-underline-offset:4px}
+.kcs h3{margin:18px 0 6px;font-size:16px;color:var(--deep)}
+.kcs .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.kcs input[type=text],.kcs input[type=number],.kcs input[type=time],.kcs select{font:inherit;font-size:16px;padding:9px;border:1px solid var(--hair);border-radius:8px;background:#fff;box-sizing:border-box;max-width:100%}
+.kcs input[type=text]{width:100%}
+.kcs input[type=range]{width:100%}
+.kcs .seg .btn[aria-pressed="true"],.kcs .dayb[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.kcs .dayb{min-width:44px}
+.kcol{display:flex;gap:12px;margin:8px 0}
+.kcol button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.kcol button[aria-pressed="true"]{border-color:var(--ink)}
+.kcnum{display:flex;align-items:center;gap:8px}
+.kcnum button{width:44px;height:44px;font-size:22px}
+.kcnum input{width:5em;text-align:center}
+.kcsum{border:1px solid var(--hair);border-radius:10px;background:#f7f2ef;padding:10px 12px;margin:12px 0}
+.kcsw{display:inline-flex;align-items:center;gap:8px}
+.kcerr{color:#b3261e;font-weight:700}
 </style>
 </head>
 <body>
@@ -267,15 +297,29 @@ function adhkarHTML(){
 }
 // ===== القرآن الكريم والورد =====
 const AYAHS=6236,WDAYS={day:1,week:7,month:30,year:365},WNAME={day:'في يوم',week:'في أسبوع',month:'في شهر',year:'في سنة'};
-let W={};try{W=JSON.parse(localStorage.getItem('ramadan.khatma.v1'))||{}}catch(e){W={}}
-const wsave=()=>{try{localStorage.setItem('ramadan.khatma.v1',JSON.stringify(W))}catch(e){}};
+let W={items:[],act:''};
+(function(){
+ try{const v2=JSON.parse(localStorage.getItem('ramadan.khatma.v2'));if(v2&&Array.isArray(v2.items)){W=v2;return}}catch(e){}
+ try{
+  const o=JSON.parse(localStorage.getItem('ramadan.khatma.v1'));
+  const DM={day:1,week:7,month:30,year:365};
+  if(o&&o.mode&&(DM[o.mode]||o.mode==='custom')){
+   const it={id:'k1',name:'ختمتي',start:o.start||'',from:1,to:6236,days:o.mode==='custom'?Math.max(1,Math.min(Math.round(+o.days)||30,365)):DM[o.mode],rd:[1,1,1,1,1,1,1],color:0,pos:Math.max(0,+o.pos||0),last:o.last||'',log:Array.isArray(o.log)?o.log:[]};
+   W={items:[it],act:'k1'};
+  }
+ }catch(e){}
+})();
+const wsave=()=>{try{localStorage.setItem('ramadan.khatma.v2',JSON.stringify(W))}catch(e){}};
+const KCOL=['#0f6e6e','#b3261e','#2144c1','#c77700','#7b3fa0'];
 const dnum=k=>{const p=k.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
 const sname=i=>{const Q=window.QURAN;const s=Q&&Q.n&&Q.n[i-1];return s?s.replace(/^سُورَةُ\s*/,''):''};
 let OFF=null;
 function ayOff(){const Q=window.QURAN;if(!Q)return null;if(OFF)return OFF;OFF=[0];for(let i=0;i<114;i++)OFF.push(OFF[i]+((Q.t[i]||[]).length));return OFF}
 function ayLoc(k){const o=ayOff();if(!o)return {s:1,a:1};let s=1;while(s<114&&o[s]<k)s++;return {s,a:Math.max(1,k-o[s-1])}}
 function ayNm(s){return sname(s)||('سورة '+n(s))}
-function ayRange(a,b){const A=ayLoc(a),B=ayLoc(b);if(A.s===B.s)return esc(ayNm(A.s))+' '+n(A.a)+' ← '+n(B.a);return 'من '+esc(ayNm(A.s))+' '+n(A.a)+' إلى '+esc(ayNm(B.s))+' '+n(B.a)}
+function ayRef(l,txt){return `<a class="aref" href="#/q/${l.s}/${l.a}" data-m="goto" data-s="${l.s}" data-a="${l.a}">${txt}</a>`}
+function ayRange(a,b){const A=ayLoc(a),B=ayLoc(b);if(A.s===B.s)return ayRef(A,esc(ayNm(A.s))+' '+n(A.a))+' ← '+ayRef(B,n(B.a));return 'من '+ayRef(A,esc(ayNm(A.s))+' '+n(A.a))+' إلى '+ayRef(B,esc(ayNm(B.s))+' '+n(B.a))}
+function ayRangeTxt(a,b){const A=ayLoc(a),B=ayLoc(b);return 'من '+ayNm(A.s)+' '+n(A.a)+' إلى '+ayNm(B.s)+' '+n(B.a)}
 function loadQuran(){
  if(window.QURAN||window.__ql)return;
  window.__ql=1;
@@ -284,41 +328,148 @@ function loadQuran(){
  s.onerror=()=>{window.__ql=0;const e=document.getElementById('qmsg');if(e)e.textContent='مش قادر أحمّل النص. جرّب تاني وأنت على النت.'};
  document.head.appendChild(s);
 }
-function wPlan(){
- if(!W.mode||(!WDAYS[W.mode]&&W.mode!=='custom'))return null;
- const days=W.mode==='custom'?Math.max(1,Math.min(Math.round(+W.days)||30,365)):WDAYS[W.mode],st=W.start||cairoKey();
- const d=Math.min(Math.max(Math.round((dnum(cairoKey())-dnum(st))/86400000)+1,1),days);
- const from=Math.floor((d-1)*AYAHS/days)+1,to=(d>=days)?AYAHS:Math.floor(d*AYAHS/days);
- const pos=Math.min(Math.max(W.pos||0,0),AYAHS);
- return {days,d,from,to,pos,pct:Math.round(pos/AYAHS*100),mode:W.mode,done:W.last===cairoKey(),log:Array.isArray(W.log)?W.log:[]};
+function khActive(){const it=Array.isArray(W.items)?W.items:[];return it.find(x=>x.id===W.act)||it[0]||null}
+function ayGlobal(s,a){const o=ayOff();return o?o[s-1]+a:0}
+function khDates(start,days,rd){const out=[],b0=dnum(start);for(let i=0;i<days;i++){const t=b0+i*86400000;if(!rd||rd[new Date(t).getUTCDay()])out.push(t)}return out}
+function khPlanOf(c){
+ if(!c)return null;
+ const S=c.from,E=c.to,tot=E-S+1,st=c.start||cairoKey(),today=dnum(cairoKey());
+ const dates=khDates(st,Math.max(1,c.days),c.rd),ns=Math.max(1,Math.min(dates.length||1,tot));
+ let d=dates.filter(t=>t<=today).length;d=Math.min(Math.max(d,1),ns);
+ const from=S+Math.floor((d-1)*tot/ns),to=d>=ns?E:S+Math.floor(d*tot/ns)-1;
+ const pos=Math.min(Math.max(c.pos||0,0),tot),done=c.last===cairoKey();
+ let cur=Math.min(S+pos,E),ring=done?100:0;
+ if(typeof LP!=='undefined'&&LP&&ayOff()){const g=ayGlobal(LP.s,LP.a);if(g>=from&&g<=to){cur=g;if(!done)ring=Math.round((g-from)/(to-from+1)*100)}}
+ const isDay=dates.indexOf(today)>=0;
+ return {c,id:c.id,name:c.name||'ختمتي',color:KCOL[c.color||0]||KCOL[0],days:c.days,ns,d,from,to,pos,tot,S,E,cur,ring,done,isDay,start:st,pct:Math.round(pos/tot*100),log:Array.isArray(c.log)?c.log:[]};
 }
+function wPlan(){return khPlanOf(khActive())}
 const wname=p=>p.mode==='custom'?'في '+n(p.days)+' يوم':WNAME[p.mode];
 const r1=x=>n(Math.round(x*10)/10);
 function khatmaCard(){
- const p=wPlan();if(!p)return '';
- if(!window.QURAN){loadQuran();return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b><span class="pct">${n(p.pct)}٪</span></div><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="small">يوم ${n(p.d)} من ${n(p.days)}</p><p class="small">بيحمّل ورد النهارده...</p><p class="small"><a class="btn" href="#/s/quran">الختمة</a></p></div>`}
- const L=ayLoc(p.from);
- return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b><span class="pct">${n(p.pct)}٪</span></div><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="range">وردك النهارده: ${ayRange(p.from,p.to)}</p><p class="small">يوم ${n(p.d)} من ${n(p.days)} · ${p.done?'أتممت ورد النهارده':'ورد النهارده لسه'}</p><p class="small"><a class="btn" href="#/q/${L.s}/${L.a}">افتح ورد النهارده</a> <a class="btn" href="#/s/quran">الختمة</a></p></div>`;
+ const act=khActive();
+ if(!act)return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b></div><p class="small">لسه ما بدأتش ختمة. حدّد النطاق والمدة، والتطبيق يطلعلك ورد كل يوم.</p><p><a class="btn" href="#/khatma/new">إنشاء ختمة</a></p></div>`;
+ if(!window.QURAN){loadQuran();return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b></div><p class="small">بيحمّل ورد النهارده...</p></div>`}
+ const p=khPlanOf(act),L0=ayLoc(p.cur);
+ return `<div class="pcard" style="--kc:${p.color}"><div class="phead2"><b>${esc(p.name)}</b><span class="pct">${n(p.pct)}٪</span></div><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="range">وردك النهارده: ${ayRange(p.from,p.to)}</p><p class="small">ورد ${n(p.d)} من ${n(p.ns)} · ${p.done?'أتممت ورد النهارده':'ورد النهارده لسه'}</p><p class="small"><a class="btn" href="#/q/${L0.s}/${L0.a}">افتح ورد النهارده</a> <a class="btn" href="#/khatma">الختمات</a> <a class="btn" href="#/khatma/new">إنشاء ختمة</a></p></div>`;
+}
+function khSheetHTML(){
+ if(!window.QURAN){loadQuran();return `<p class="small">بيحمّل النص أول مرة…</p>`}
+ const items=Array.isArray(W.items)?W.items:[],act=khActive();
+ let h=`<div class="khh"><h2 style="margin:0">الختمات</h2><a class="btn khplus" href="#/khatma/new" aria-label="إنشاء ختمة">+</a></div>`;
+ if(!items.length)return h+`<p class="small">مفيش ختمات لسه.</p><p><a class="btn" href="#/khatma/new">إنشاء ختمة</a></p>`;
+ return h+items.map(c=>{
+  const p=khPlanOf(c),isA=act&&c.id===act.id;
+  const head=`<div class="khh"><b>${esc(p.name)}</b><span class="small">بدأت ${esc(dateAr(p.start))}</span></div><p class="small">نطاق الختمة: ${ayRange(c.from,c.to)} · ${n(p.days)} يوم</p>`;
+  const tools=`<p class="small"><button type="button" class="btn" data-m="khren" data-id="${esc(c.id)}">تعديل الاسم</button> <button type="button" class="btn" data-m="khdel" data-id="${esc(c.id)}">حذف</button></p>`;
+  if(!isA)return `<div class="khc mini" style="--kc:${p.color}">${head}<p class="small">${n(p.pct)}٪ من الختمة</p><p><button type="button" class="btn" data-m="khact" data-id="${esc(c.id)}">اجعلها الختمة الحالية</button></p>${tools}</div>`;
+  const cl=ayLoc(p.cur);
+  return `<div class="khc" style="--kc:${p.color}">${head}
+  <div class="khm"><div class="ring" style="--p:${p.ring}"><i>${n(p.ring)}٪</i></div><div class="col"><b>الالتزام</b><p class="small">اللي اتقرا من ورد النهارده</p></div></div>
+  <p><b>الورد الحالي ${n(p.d)}</b> من ${n(p.ns)} · أنت عند ${ayRef(cl,`<span class="badge">${esc(ayNm(cl.s))} ${n(cl.a)}</span>`)}</p>
+  <div class="pbar"><i style="width:${p.pct}%"></i></div><p class="small">${n(p.pct)}٪ من الختمة · آيات تمت: ${n(p.pos)} من ${n(p.tot)}</p>
+  <p class="range">ورد النهارده: ${ayRange(p.from,p.to)}</p>${p.isDay?'':'<p class="small">النهارده مش من أيام القراءة اللي اخترتها.</p>'}
+  <button type="button" class="khbig" data-m="khdone" data-id="${esc(c.id)}"${p.done?' disabled':''}>${p.done?'أتممت ورد النهارده':'أتممت الورد'}</button>
+  <p class="small"><button type="button" class="btn" data-m="khopen" data-id="${esc(c.id)}">افتح الورد في المصحف</button></p>${tools}</div>`;
+ }).join('');
 }
 function quranHTML(dk){
- const p=wPlan();
- let h=`<p><a class="btn" href="#/q">افتح المصحف</a></p><h2>الختمة والورد</h2>`;
- if(!p){
-  h+=`<p class="small">اختار خطة الختم، والتطبيق هيقولك ورد كل يوم بالآيات ويتابعه معاك.</p><div class="row">${Object.keys(WDAYS).map(k=>`<button type="button" class="btn" data-w="${k}">${WNAME[k]}</button>`).join('')}<button type="button" class="btn" data-wdays="60">في ${n(60)} يوم</button></div><p class="small">أو اختار عدد أيام تاني:</p><div class="row"><input type="number" id="wd" min="1" max="365" inputmode="numeric" placeholder="عدد الأيام" aria-label="عدد أيام الختمة" style="width:9em;font:inherit;padding:8px;border:1px solid var(--hair);border-radius:8px"><button type="button" class="btn" data-wcustom="1">ابدأ الختمة</button></div>`;
- }else{
-  const L=ayLoc(p.from);
-  h+=`<div class="pcard"><div class="phead2"><b>ورد النهارده</b><span class="pct">${n(p.pct)}٪</span></div>
-  <div class="pbar"><i style="width:${p.pct}%"></i></div>
-  <p class="range">${ayRange(p.from,p.to)}</p>
-  <p class="small">${n(p.to-p.from+1)} آية · خطة الختم ${wname(p)} · يوم ${n(p.d)} من ${n(p.days)}</p>
-  <p class="small">تقريبًا ${r1(30/p.days)} جزء، أو ${r1(604/p.days)} صفحة في اليوم</p>
-  <p class="small">أيام تمت: ${n(p.log.length)} من ${n(p.days)} · آيات تمت: ${n(p.pos)} من ${n(AYAHS)} · المتبقي: ${n(AYAHS-p.pos)} آية</p>
-  <p class="small">نطاق الختمة: ${ayRange(1,AYAHS)}</p>
-  <button type="button" class="check" data-wt="${cairoKey()}" aria-pressed="${p.done}"><span class="box">${p.done?'✓':''}</span><span>أتممت الورد</span></button>
-  <p class="small"><a class="btn" href="#/q/${L.s}/${L.a}">افتح ورد النهارده</a> <button type="button" class="btn" data-wr="1">ابدأ من جديد</button> <button type="button" class="btn" data-wx="1">إيقاف الختمة</button></p></div>`;
- }
- return h;
+ return `<p><a class="btn" href="#/q">افتح المصحف</a> <a class="btn" href="#/khatma">الختمات</a></p>${khatmaCard()}`;
 }
+function khDo(m,b){
+ const id=b.dataset.id,items=Array.isArray(W.items)?W.items:[],c=items.find(x=>x.id===id);
+ if(m==='khact'&&c){W.act=c.id;wsave()}
+ else if(m==='khren'&&c){const v=prompt('اسم الختمة',c.name||'ختمتي');if(v!==null&&v.trim()){c.name=v.trim().slice(0,40);wsave()}}
+ else if(m==='khdel'&&c){if(confirm('تحذف ختمة "'+(c.name||'ختمتي')+'"؟')){W.items=items.filter(x=>x.id!==c.id);if(W.act===c.id)W.act=(W.items[0]||{}).id||'';wsave()}}
+ else if(m==='khdone'&&c){const p=khPlanOf(c),t=cairoKey();if(c.last!==t){c.pos=Math.max(c.pos||0,p.to-p.S+1);c.last=t;c.log=Array.isArray(c.log)?c.log:[];if(c.log.indexOf(t)<0)c.log.push(t);wsave()}}
+ else if(m==='khopen'&&c){const p=khPlanOf(c),cl=ayLoc(p.cur);location.hash='#/q/'+cl.s+'/'+cl.a;return}
+ render(true);
+}
+// ===== إنشاء ختمة =====
+let KC=null;
+const KDAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function kcInit(){KC={mode:'juz',jf:1,jt:30,pf:1,pt:604,sf:1,st:114,name:'ختمتي '+dateAr(cairoKey()),days:30,rd:[1,1,1,1,1,1,1],per:1,color:0,rem:false,time:'05:00',err:''}}
+function kcScope(){
+ const JZ=window.QURAN.j||[],M=window.MADANI_PAGES||[],o=ayOff();
+ let g1,g2;
+ if(KC.mode==='juz'){const a=Math.min(KC.jf,KC.jt),b=Math.max(KC.jf,KC.jt);g1=ayGlobal(JZ[a-1][1],JZ[a-1][2]);g2=b<30?ayGlobal(JZ[b][1],JZ[b][2])-1:AYAHS}
+ else if(KC.mode==='page'&&M.length===604){const a=Math.min(KC.pf,KC.pt),b=Math.max(KC.pf,KC.pt);g1=ayGlobal(M[a-1][0],M[a-1][1]);g2=b<604?ayGlobal(M[b][0],M[b][1])-1:AYAHS}
+ else{const a=Math.min(KC.sf,KC.st),b=Math.max(KC.sf,KC.st);g1=o[a-1]+1;g2=o[b]}
+ return [g1,g2];
+}
+const kcSessions=()=>khDates(cairoKey(),KC.days,KC.rd).length;
+const kcJuzTot=()=>{const s=kcScope();return (s[1]-s[0]+1)/(AYAHS/30)};
+function kcSetPerFromDays(){const ns=kcSessions();KC.per=ns?Math.round(kcJuzTot()/ns*10)/10:0}
+function kcSetDaysFromPer(){
+ const need=Math.max(1,Math.ceil(kcJuzTot()/Math.max(KC.per,0.1)-1e-9));
+ let d=1;while(d<365&&khDates(cairoKey(),d,KC.rd).length<need)d++;
+ KC.days=d;
+}
+function khCreateHTML(){
+ if(!window.QURAN){loadQuran();return `<p><a class="back" href="#/">← الرجوع</a></p><p class="small">بيحمّل النص أول مرة…</p>`}
+ if(!KC)kcInit();
+ const so=sel=>window.QURAN.n.map((nm,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${esc(sname(i+1))}</option>`).join('');
+ const ns=kcSessions(),sc=kcScope(),tot=sc[1]-sc[0]+1;
+ let scopeCtl='';
+ if(KC.mode==='juz')scopeCtl=`<label>من الجزء: <b>${n(KC.jf)}</b></label><input type="range" min="1" max="30" value="${KC.jf}" data-kc="jf" aria-label="من الجزء"><label>إلى الجزء: <b>${n(KC.jt)}</b></label><input type="range" min="1" max="30" value="${KC.jt}" data-kc="jt" aria-label="إلى الجزء">`;
+ else if(KC.mode==='page')scopeCtl=`<div class="row"><label>من صفحة <input type="number" min="1" max="604" value="${KC.pf}" data-kc="pf" inputmode="numeric" style="width:6em"></label><label>إلى صفحة <input type="number" min="1" max="604" value="${KC.pt}" data-kc="pt" inputmode="numeric" style="width:6em"></label></div><p class="small">أرقام صفحات المصحف المدني (٦٠٤ صفحة).</p>`;
+ else scopeCtl=`<div class="row"><label>من سورة <select data-kc="sf">${so(KC.sf)}</select></label><label>إلى سورة <select data-kc="st">${so(KC.st)}</select></label></div>`;
+ const per=KC.per;
+ return `<div class="kcs"><div class="khh"><h1 style="margin:0">إنشاء ختمة</h1><a class="btn" href="#/khatma" aria-label="إغلاق">إغلاق</a></div>
+ <h3>لون العلامة</h3><div class="kcol">${KCOL.map((c,i)=>`<button type="button" style="background:${c}" data-m="kccolor" data-i="${i}" aria-pressed="${KC.color===i}" aria-label="لون ${n(i+1)}"></button>`).join('')}</div>
+ <p class="small">بيتعمل علامة مربوطة بالختمة بلونك، تقدر تتابع بيها تقدّمك.</p>
+ <h3>اسم الختمة</h3><input type="text" value="${esc(KC.name).replace(/"/g,'&quot;')}" data-kc="name" maxlength="40" aria-label="اسم الختمة">
+ <h3>نطاق الختمة</h3><div class="row seg"><button type="button" class="btn" data-m="kcmode" data-v="juz" aria-pressed="${KC.mode==='juz'}">بالأجزاء</button><button type="button" class="btn" data-m="kcmode" data-v="page" aria-pressed="${KC.mode==='page'}">بالصفحات</button><button type="button" class="btn" data-m="kcmode" data-v="sura" aria-pressed="${KC.mode==='sura'}">بالسور</button></div>${scopeCtl}
+ <h3>المدة (الأيام)</h3><div class="kcnum"><button type="button" class="btn" data-m="kcdays" data-v="-1" aria-label="أقل">−</button><input type="number" min="1" max="365" value="${KC.days}" data-kc="days" inputmode="numeric" aria-label="عدد الأيام"><button type="button" class="btn" data-m="kcdays" data-v="1" aria-label="أكتر">+</button></div>
+ <h3>أيام القراءة</h3><div class="row"><button type="button" class="btn dayb" data-m="kcall" aria-pressed="${KC.rd.every(x=>x)}">كل يوم</button>${KDAYS.map((d,i)=>`<button type="button" class="btn dayb" data-m="kcrd" data-i="${i}" aria-pressed="${!!KC.rd[i]}">${d}</button>`).join('')}</div>
+ <h3>كمية الورد (الجلسة)</h3><div class="kcnum"><input type="number" min="0.1" step="0.1" value="${per}" data-kc="per" inputmode="decimal" aria-label="كمية الورد بالجزء"><span>جزء في الجلسة</span></div>
+ <h3>وقت التذكير</h3><div class="row"><label class="kcsw"><input type="checkbox" data-kc="rem"${KC.rem?' checked':''}> تفعيل التذكير</label><input type="time" value="${KC.time}" data-kc="time" aria-label="وقت التذكير"></div>
+ <p class="small">التذكير مش بيرن على الويب ولا على الآيفون. الإشعار الحقيقي ممكن في تطبيق الأندرويد بس، وهنا الوقت بيتحفظ بس.</p>
+ <div class="kcsum"><b>${esc(ayRangeTxt(sc[0],sc[1]))}</b><p class="small">${n(tot)} آية · ${n(ns)} جلسة قراءة · حوالي ${n(Math.round(kcJuzTot()/Math.max(ns,1)*10)/10)} جزء في الجلسة</p></div>
+ ${KC.err?`<p class="kcerr">${esc(KC.err)}</p>`:''}
+ <button type="button" class="khbig" data-m="kccreate">إنشاء الختمة</button></div>`;
+}
+function kcRender(){const el=document.getElementById('app');if(el&&location.hash==='#/khatma/new'){el.innerHTML=khCreateHTML()}}
+document.getElementById('app').addEventListener('click',e=>{
+ const b=e.target.closest('[data-m^="kc"]');if(!b)return;
+ e.stopImmediatePropagation();
+ const m=b.dataset.m;if(!KC)kcInit();KC.err='';
+ if(m==='kccolor')KC.color=+b.dataset.i;
+ else if(m==='kcmode')KC.mode=b.dataset.v;
+ else if(m==='kcdays'){KC.days=Math.min(365,Math.max(1,KC.days+(+b.dataset.v)));kcSetPerFromDays()}
+ else if(m==='kcall'){KC.rd=[1,1,1,1,1,1,1];kcSetPerFromDays()}
+ else if(m==='kcrd'){const i=+b.dataset.i;KC.rd[i]=KC.rd[i]?0:1;kcSetPerFromDays()}
+ else if(m==='kccreate'){
+  const sc=kcScope(),tot=sc[1]-sc[0]+1,ns=kcSessions();
+  if(!ns)KC.err='اختار يوم قراءة واحد على الأقل.';
+  else if(ns>tot)KC.err='عدد الجلسات أكتر من عدد الآيات في النطاق.';
+  else{
+   const it={id:'k'+Date.now(),name:(KC.name||'').trim()||'ختمتي',start:cairoKey(),from:sc[0],to:sc[1],days:KC.days,rd:KC.rd.slice(),per:KC.per,color:KC.color,rem:!!KC.rem,time:KC.time,pos:0,last:'',log:[]};
+   W.items=(Array.isArray(W.items)?W.items:[]).concat([it]);W.act=it.id;wsave();KC=null;location.hash='#/khatma';return;
+  }
+ }
+ kcRender();
+});
+document.getElementById('app').addEventListener('change',e=>{
+ const t=e.target;if(!t||!t.dataset||!t.dataset.kc)return;
+ if(!KC)kcInit();KC.err='';
+ const k=t.dataset.kc,v=t.value;
+ if(k==='name'){KC.name=v;return}
+ if(k==='rem'){KC.rem=t.checked;return}
+ if(k==='time'){KC.time=v;return}
+ if(k==='days'){KC.days=Math.min(365,Math.max(1,Math.round(+v)||30));kcSetPerFromDays()}
+ else if(k==='per'){KC.per=Math.max(0.1,Math.round((+v||1)*10)/10);kcSetDaysFromPer();kcSetPerFromDays()}
+ else{
+  const num=Math.round(+v)||1;KC[k]=num;
+  if(k==='jf'&&KC.jf>KC.jt)KC.jt=KC.jf;if(k==='jt'&&KC.jt<KC.jf)KC.jf=KC.jt;
+  if(k==='pf'){KC.pf=Math.min(604,Math.max(1,num));if(KC.pf>KC.pt)KC.pt=KC.pf}
+  if(k==='pt'){KC.pt=Math.min(604,Math.max(1,num));if(KC.pt<KC.pf)KC.pf=KC.pt}
+  if(k==='sf'&&KC.sf>KC.st)KC.st=KC.sf;if(k==='st'&&KC.st<KC.sf)KC.sf=KC.st;
+  kcSetPerFromDays();
+ }
+ kcRender();
+});
+document.getElementById('app').addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.kc==='name'){if(!KC)kcInit();KC.name=t.value}});
 function quranMushaf(){
  if(!window.QURAN){
   loadQuran();
@@ -462,7 +613,7 @@ function mpPageHTML(sn,p,k,t){
  let body=k===0?mpHead(sn):'';
  const parts=[];for(let i=p.a-1;i<p.b;i++)parts.push(mpAy(t,i));
  body+=parts.join(' ');
- return `<section class="mpage" data-pg="${k}"><div class="mh"><span>${esc(ayNm(sn))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span>الجزء ${n(mpJuz(sn,p.a))}</span></div><div class="mbody mush"${p.fs!==mpMS.fs?` style="font-size:${p.fs}px"`:''}>${body}</div><div class="mfoot"><span class="cart">${n(k+1)}</span></div></section>`;
+ return `<section class="mpage" data-pg="${k}"><div class="mh"><span>${esc(ayNm(sn))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(sn,p.a))}</span></div><div class="mbody mush"${p.fs!==mpMS.fs?` style="font-size:${p.fs}px"`:''}>${body}</div><div class="mfoot"><span class="cart">${n(k+1)}</span></div></section>`;
 }
 function mpEnd(sn){
  return `<section class="mpage mend"><div class="mendb"><p><b>انتهت سورة ${esc(ayNm(sn))}</b></p>${sn<114?`<a class="btn" href="#/q/${sn+1}">السورة التالية: ${esc(ayNm(sn+1))}</a>`:''}${sn>1?`<a class="btn" href="#/q/${sn-1}">السورة السابقة: ${esc(ayNm(sn-1))}</a>`:''}</div></section>`;
@@ -477,7 +628,7 @@ function mpBuild(sn,ay){
  const t=window.QURAN.t[sn-1]||[];
  pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+mpEnd(sn);
  let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
- mpGo(k);mpRefresh();
+ mpGo(k);mpRefresh();try{mpSync()}catch(e){}
  if(TJ.on)loadTajweed(sn);
 }
 function mpGo(k){
@@ -504,6 +655,8 @@ function mpRefresh(){
  if(bb){bb.hidden=!BM;bb.textContent='علامتي';bb.title=mpBmLabel()}
  const gr=document.getElementById('mpgrid');if(gr&&gr.dataset.n!==String(mpMS.pages.length)){gr.dataset.n=String(mpMS.pages.length);gr.innerHTML=mpMS.pages.map((p,k)=>`<button type="button" class="btn" data-m="gopage" data-k="${k}">${n(k+1)}</button>`).join('')}
  document.querySelectorAll('.mpage .mbm').forEach(x=>{x.hidden=true});
+ document.querySelectorAll('.mpage .mkm').forEach(x=>{x.hidden=true});
+ {const kp=khActive()&&window.QURAN?khPlanOf(khActive()):null;if(kp){const l=ayLoc(kp.cur);if(l.s===mpMS.s){const k=mpPageOf(l.a),m=document.querySelector('.mpage[data-pg="'+k+'"] .mkm');if(m){m.hidden=false;m.textContent=kp.name;m.style.color=kp.color;m.style.fontWeight='700';m.style.fontSize='12px';m.style.maxWidth='34%';m.style.overflow='hidden';m.style.textOverflow='ellipsis';m.style.whiteSpace='nowrap'}}}}
  if(BM&&BM.s===mpMS.s){const k=mpPageOf(BM.a);const m=document.querySelector('.mpage[data-pg="'+k+'"] .mbm');if(m)m.hidden=false}
 }
 function mpAddBm(){
@@ -544,6 +697,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(/^k(start|new|cancel|open|done)$/.test(m))mpKh(m,b);
  else if(m==='bmgo')mpGoBm();
  else if(m==='tj'){TJ.on=!TJ.on;b.textContent=TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد';if(TJ.on)loadTajweed(mpMS.s);else mpPlain()}
+ else if(/^kh(act|done|open|ren|del)$/.test(m)){khDo(m,b);return}
 });
 // ===== بحث، ختمة، صوت، فهرس =====
 const mpNorm=s=>String(s).replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u200c\u200d]/g,'').replace(/[\u0671\u0622\u0623\u0625]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
@@ -641,7 +795,7 @@ function quranReader(sn,ay){
  <div class="mtop"><a class="back" href="#/">← الرئيسية</a><b>سورة ${esc(ayNm(sn))}</b><button type="button" class="btn" data-m="list">السور</button></div>
  <div class="mpager" id="mpager" dir="rtl"></div>
  <div class="mbar"><div id="tjbox"></div><p class="small" id="tjstat"></p>
-  <div class="row"><button type="button" class="btn" data-m="open" data-p="msearch">بحث عن آية</button><button type="button" class="btn" data-m="open" data-p="mlist">الفهرس</button><a class="btn" href="#/s/quran">${W.mode?'الختمة':'إضافة ختمة'}</a></div>
+  <div class="row"><button type="button" class="btn" data-m="open" data-p="msearch">بحث عن آية</button><button type="button" class="btn" data-m="open" data-p="mlist">الفهرس</button><a class="btn" href="#/khatma">${khActive()?'الختمة':'إضافة ختمة'}</a></div>
   <div class="row"><button type="button" class="btn" data-m="bm">إضافة علامة للقراءة</button><button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></div>
   <div class="maud" id="maudp" hidden><button type="button" class="btn" id="mplay" data-m="play">تشغيل</button><button type="button" class="btn" data-m="aprev" aria-label="الآية السابقة">السابقة</button><button type="button" class="btn" data-m="anext" aria-label="الآية التالية">التالية</button><button type="button" class="btn" data-m="astop">إيقاف</button><span class="small" style="flex-basis:100%">الصوت بيشتغل من الإنترنت آية آية. على الآيفون ممكن يقف لو قفلت الشاشة.</span><span class="st" id="maust">${mpRec()?'القارئ: '+esc(mpRec().name||''):'القارئ لسه ما اتحددش'}</span></div>
   <div class="row" style="align-items:center"><button type="button" class="btn" data-m="pn" aria-label="الصفحة السابقة">السابقة ›</button><p class="small" id="mpos" style="flex:1;text-align:center"></p><button type="button" class="btn" data-m="pp" aria-label="الصفحة التالية">‹ التالية</button></div></div>
@@ -764,6 +918,8 @@ function render(keep){
  if(location.hash==='#/q'){const sp=mpStart();try{history.replaceState(null,'','#/q/'+sp.s+'/'+sp.a)}catch(e){location.hash='#/q/'+sp.s+'/'+sp.a;return}}
  const qm=location.hash.match(/^#\/q\/(\d+)(?:\/(\d+))?/);
  if(qm){document.getElementById('app').innerHTML=quranReader(+qm[1],qm[2]?+qm[2]:0);window.scrollTo(0,0);return}
+ if(location.hash==='#/khatma'){document.getElementById('app').innerHTML=`<p><a class="back" href="#/">← الرجوع</a></p>`+khSheetHTML();window.scrollTo(0,ky);return}
+ if(location.hash==='#/khatma/new'){document.getElementById('app').innerHTML=khCreateHTML();window.scrollTo(0,0);return}
  if(location.hash==='#/install'){document.getElementById('app').innerHTML=installPage();window.scrollTo(0,ky);return}
  const lm=location.hash.match(/^#\/l\/(\d+)/);
  if(lm){document.getElementById('app').innerHTML=lessonPage(+lm[1]);window.scrollTo(0,ky);return}
