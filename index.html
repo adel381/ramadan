@@ -265,16 +265,13 @@ function render(keep){
  <div class="days" role="group" aria-label="اختر اليوم">${Array.from({length:30},(_,i)=>i+1).map(d=>`<button type="button" class="day" data-d="${d}" aria-label="اليوم ${n(d)}" aria-pressed="${d===sd}">${n(d)}</button>`).join('')}</div>
  <p class="small">المهام المكتملة: ${n(total)} من ${n(120)}</p>
  <h3>١. ورد القرآن: الجزء ${n(sd)}</h3><p>جزء كل يوم يختم القرآن في الشهر. تقسيم الجزء على الصلوات الخمس بيسهّل الورد. المصحف نفسه هو المرجع، وليس هذا التطبيق.</p>${check(`d${sd}q`,`قرأت الجزء ${n(sd)}`)}
- <h3>٢. الصيام</h3>${qs(L('fasting'))}${check(`d${sd}s`,'تسحّرت')}${check(`d${sd}f`,'صمت اليوم')}
+ <h3>٢. الصيام</h3>${check(`d${sd}s`,'تسحّرت')}${check(`d${sd}f`,'صمت اليوم')}
  <h3>٣. الصدقة</h3><p>اقتراح اليوم: ${CH.length?esc(CH[(sd-1)%CH.length]):''}</p>${check(`d${sd}c`,'تصدّقت اليوم')}
  <h3>٤. دعاء اليوم</h3>${dua?quote('قرآن، سورة '+dua.ref,dua.text,'الآية كاملة، '+dua.ref)+check(`d${sd}d`,'دعوت بدعاء اليوم'):''}`;
  const ex=(C.extraByDay&&C.extraByDay[String(sd)])||[];
  if(ex.length)h+=`<h3>إضافة اليوم</h3>${qs(ex)}`;
- if(sd>=21&&L('lastTen').length)h+=`<h3>العشر الأواخر</h3>${qs(L('lastTen'))}`;
  h+=`<p class="small">اختياراتك محفوظة على جهازك</p>
  ${L('adhkar').length?`<h2>أذكار</h2>${qs(L('adhkar'))}`:''}
- <h2>آيات الصيام والقرآن</h2>${qs(L('verses'))}
- <h2>أحاديث عن الصيام والجود</h2>${qs(L('hadith'))}
  ${L('videos').length?`<h2>فيديوهات</h2>${L('videos').map(v=>/^https?:\/\//.test(v.url||'')?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title||v.url)}</a></p>`:'').join('')}`:''}
  <div class="note"><b>المصادر</b><p class="small">الآيات من واجهة القرآن (api.alquran.cloud، رواية حفص، الرسم العثماني) وتمت مطابقتها مع api.quran.com. الأحاديث مطابقة لنصوص صحيح البخاري وسنن أبي داود وجامع الترمذي في موقعي sunnah.com وislamweb.net. موعد رمضان من المعهد القومي للبحوث الفلكية. التقسيم اليومي للأجزاء والصدقة اقتراحات عملية وليست أحكامًا.</p></div>
  <div class="close">تقبّل الله منا ومنكم صالح الأعمال.</div>`;
