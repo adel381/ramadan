@@ -988,8 +988,8 @@ function mpColFit(pw){
   }
  }catch(e){}
  let fs=19.5;
- if(fits.length){fits.sort((a,b)=>a-b);fs=fits[Math.floor(0.25*(fits.length-1))]}
- fs=Math.min(24,Math.max(15,fs));
+ if(fits.length){fits.sort((a,b)=>a-b);fs=fits[Math.floor(0.02*(fits.length-1))]}
+ fs=Math.min(19,Math.max(15,fs));
  MPCOLF.w=pw;MPCOLF.fs=Math.round(fs*10)/10;MPCOLF.lh=Math.round(MPCOLF.fs*1.72);
  return MPCOLF;
 }
@@ -1012,7 +1012,7 @@ function tfSheetHTML(){
   +'<div class="tfayah">'+esc(txt)+'<span class="an">'+n(a)+'</span></div>'
   +'<div class="tfsrcs">'+srcs.map(x=>'<button type="button" class="btn" data-m="tfsrc" data-i="'+x[0]+'" aria-pressed="'+(String(x[0])===String(TFS.src)?'true':'false')+'">تفسير '+x[1]+'</button>').join('')+'</div>'
   +'<div id="tfb" class="tfbody"><p class="small">بيحمّل التفسير…</p></div>'+opts
-  +'<p class="small">المصدر: quran.com (api.quran.com/api/v4/tafsirs).</p>';
+  +'<p class="small">المصدر: <span dir="ltr">quran.com</span> — <span dir="ltr">api.quran.com/api/v4/tafsirs</span></p>';
 }
 function tfLoad(){
  const s=TFS.s,a=TFS.a,src=String(TFS.src||'14');
