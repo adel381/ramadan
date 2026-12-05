@@ -703,7 +703,7 @@ function mpPaginate(sn,pw,ph,fs){
    const head=pg.a===1?mpHead(sn):'';
    const parts=[];for(let i=pg.a-1;i<pg.b;i++)parts.push(mpAy(t,i));
    box.innerHTML=head+parts.join(' ');
-   if(box.scrollHeight<=box.clientHeight+1||cur<=14)break;
+   if(box.scrollHeight<=box.clientHeight||cur<=11)break;
    cur--;
   }
   pg.fs=cur;pg.scroll=box.scrollHeight>box.clientHeight+1;
@@ -728,7 +728,7 @@ function mpPaginateFit(sn,pw,ph,fs){
    box.appendChild(el);box.appendChild(sp);
    if(box.scrollHeight>box.clientHeight+1){
     if(i===from){
-     while(box.scrollHeight>box.clientHeight+1&&cur>11){cur--;box.style.fontSize=cur+'px'}
+     while(box.scrollHeight>box.clientHeight&&cur>11){cur--;box.style.fontSize=cur+'px'}
      i++;
     }else{box.removeChild(el);box.removeChild(sp)}
     break;
@@ -772,7 +772,7 @@ function mpBuild(sn,ay){
  if(!hit){
   const pages=mpPaginate(sn,pw,ph,mpMS.fs);
   const t=window.QURAN.t[sn-1]||[];
-  const d=(TJ.on&&TJ.data[sn])?TJ.data[sn]:null;
+  const d=(TJ.on&&TJ.data[sn])?t.map((x,i)=>TJ.data[sn][i]?tjColour(x,TJ.data[sn][i]):null):null;
   const parts=pages.map((p,k)=>mpPageHTML(sn,p,k,t,d).replace(/^<section[^>]*>/,'').replace(/<\/section>$/,''));
   const nx=(sn<114?mpNextPage(sn):'');
   hit=MPC[hk]={pages:pages,parts:parts,nx:nx};
