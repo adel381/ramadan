@@ -426,7 +426,7 @@ function khSheetHTML(){
  if(!items.length)return h+`<p class="small">مفيش ختمات لسه.</p><p><button type="button" class="btn" data-m="ovnew">إنشاء ختمة</button></p>`;
  return h+items.map(c=>{
   const p=khPlanOf(c),isA=act&&c.id===act.id;
-  const head=`<div class="khh"><b>${esc(p.name)}</b><button type="button" class="penc" data-m="khren" data-id="${esc(c.id)}" aria-label="تعديل الاسم">✎</button><span class="small">بدأت ${esc(dateAr(p.start))}</span></div><p class="small">نطاق الختمة: ${ayRange(c.from,c.to)} · ${n(p.days)} يوم</p>`;
+  const head=`<div class="khh"><b>${esc(p.name)}</b><button type="button" class="penc" data-m="khren" data-id="${esc(c.id)}" aria-label="تعديل الاسم">✎</button></div><p class="small">بدأت ${esc(dateAr(p.start))}</p><p class="small">نطاق الختمة: ${ayRange(c.from,c.to)} · ${n(p.days)} يوم</p>`;
   const tools=`<p class="small"><button type="button" class="btn" data-m="khren" data-id="${esc(c.id)}">تعديل الاسم</button> <button type="button" class="btn" data-m="khdel" data-id="${esc(c.id)}">حذف</button></p>`;
   if(!isA)return `<div class="khc mini" style="--kc:${p.color}">${head}<p class="small">${n(p.pct)}٪ من الختمة</p><p><button type="button" class="btn" data-m="khact" data-id="${esc(c.id)}">اجعلها الختمة الحالية</button></p>${tools}</div>`;
   const cl=ayLoc(p.cur);
@@ -1121,7 +1121,7 @@ function render(keep){
  const total=Array.from({length:30},(_,i)=>i+1).reduce((a,d)=>a+['q','f','s','d','c'].filter(k=>k!=='c'&&st.checks[`d${d}${k}`]).length,0);
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
  if(location.hash!=='#/plan'){
-  const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:sc.id==='quran'?'#/q':'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})),canInstallHere()?[{href:'#/install',ic:ICONS.install,t:'تثبيت التطبيق'}]:[]);
+  const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:sc.id==='quran'?'#/q/'+mpStart().s+'/'+mpStart().a:'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})),canInstallHere()?[{href:'#/install',ic:ICONS.install,t:'تثبيت التطبيق'}]:[]);
   const hh=`<h1>الاستعداد لرمضان ${n(1448)}</h1>${niyyahHTML()}<div class="tiles">${tl.map(x=>`<a class="tile" href="${x.href}"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.t}</span></a>`).join('')}</div>${khatmaCard()}`;
   document.getElementById('app').innerHTML=hh;window.scrollTo(0,ky);return;
  }
