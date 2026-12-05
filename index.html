@@ -111,8 +111,8 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 
 [hidden]{display:none!important}
 .mreader{--mbg:#fbf5e4;--mink:#1c1a14;--mgreen:#0e5a47;--mgreen2:#1b7d65;background:var(--mbg);padding-top:0}
-.mtb{flex:none;display:flex;align-items:center;gap:0;background:var(--mgreen);color:#fff;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;direction:rtl}
-.mtb .ib{flex:1 1 0;min-width:0;height:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;border-radius:50%;cursor:pointer;text-decoration:none;padding:0}
+.mtb{flex:none;display:flex;align-items:center;gap:0;background:var(--mgreen);color:#fff;padding:calc(4px + env(safe-area-inset-top)) 2px 4px;direction:rtl}
+.mtb .ib{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;border-radius:50%;cursor:pointer;text-decoration:none;padding:0}
 .mtb .ib:active{background:rgba(255,255,255,.2)}
 .mreader .mpager,.mreader .mpage{background:var(--mbg)}
 .mreader .mbody.mush{color:var(--mink)}
@@ -848,6 +848,7 @@ const MIC={
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
  notes:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',
  bm:'<path d="M7 3h10v18l-5-4-5 4z"/>',
+ kh:'<path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/><path d="M11 3v18"/>',
  play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
  book:'<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>',
  cr:'<path d="M9 6l6 6-6 6"/>',
@@ -868,6 +869,7 @@ function quranReader(sn,ay){
   <button type="button" class="ib" data-m="locate" aria-label="روح لمكانك (الختمة أو العلامة)">${MI(MIC.loc)}</button>
   <button type="button" class="ib" data-m="night" aria-label="الوضع الليلي">${nightGet()?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI(MIC.moon)}</button>
   <a class="ib" href="#/s/lessons" aria-label="الدروس">${MI(MIC.notes)}</a>
+  <a class="ib" href="${khActive()?'#/khatma':'#/khatma/new'}" aria-label="${khActive()?'الختمة':'ابدأ ختمة'}">${MI(MIC.kh)}</a>
   <button type="button" class="ib" data-m="bm" aria-label="إضافة علامة للقراءة">${MI(MIC.bm)}</button>
  </div>
  <div class="mpager" id="mpager" dir="rtl"></div>
