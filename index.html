@@ -61,6 +61,11 @@ blockquote{white-space:pre-line}
 .pct{color:var(--teal);font-weight:700;font-size:18px}
 .pbar{height:8px;border-radius:6px;background:#eee9e6;overflow:hidden;margin:2px 0 8px}
 .pbar i{display:block;height:100%;background:var(--teal);border-radius:6px;transition:width .2s}
+.pring{flex:0 0 auto;display:block}
+.pring .ptrk{stroke:#eee9e6}
+.pring .pval{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .2s}
+.pring .ptxt{fill:var(--teal);font-weight:700;font-size:15px;font-family:inherit}
+.pring .ptxt.big{font-size:21px}
 .psub{font-size:13px;color:var(--ink2);margin:12px 0 0}
 .pcard .check{font-size:14px;min-height:44px}
 .lcard{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:12px 0;background:#f9f8f7}
@@ -302,6 +307,8 @@ const ptick=(dk,k)=>!!((P[dk]||{})[k]);
 function pctFor(dk,f){const ad=PR.adhkar||[],sn=f.sunan||[],ns=sn.length;let s=ptick(dk,f.id)?50:0;if(ns)s+=25*(sn.filter((_,i)=>ptick(dk,f.id+'.s'+i)).length/ns);const wA=ns?25:50;if(ad.length)s+=wA*(ad.filter((_,i)=>ptick(dk,f.id+'.a'+i)).length/ad.length);return Math.round(s)}
 function pctDay(dk){const fs=PR.fard||[];return fs.length?Math.round(fs.reduce((a,f)=>a+pctFor(dk,f),0)/fs.length):0}
 const pn=x=>n(x)+'٪';
+const pring=(p,big)=>{const S=big?96:56,st=big?8:6,r=(S-st)/2,C=2*Math.PI*r,v=Math.max(0,Math.min(100,Math.round(p||0))),off=C*(1-v/100),c=S/2;
+ return `<svg class="pring${big?' big':''}" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${n(v)}٪"><circle class="ptrk" cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${st}"/><circle class="pval" cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${st}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${c} ${c})"/><text class="ptxt${big?' big':''}" x="${c}" y="${c}" dy="0.35em" text-anchor="middle">${n(v)}٪</text></svg>`};
 const pcheck=(dk,k,l)=>`<button type="button" class="check" data-p="${esc(k)}" data-pd="${esc(dk)}" aria-pressed="${ptick(dk,k)}"><span class="box">${ptick(dk,k)?'✓':''}</span><span>${esc(l)}</span></button>`;
 // ===== مواقيت الصلاة والأذان =====
 const PNAMES=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
@@ -367,9 +374,9 @@ function prayerHTML(dk,today){
  const fs=PR.fard||[],ad=PR.adhkar||[],dp=pctDay(dk);
  const past=Object.keys(P).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<today&&Object.keys(P[k]||{}).length).sort().reverse().slice(0,14);
  let h=prayerTimesHTML()+`<h2>سجل الصلوات</h2><p class="small">${esc(dateAr(dk))}${dk!==today?` · <a href="#/s/prayer">الرجوع لليوم</a>`:''}</p>
- <div class="phead2"><b>إنجاز اليوم</b><span class="pct">${pn(dp)}</span></div><div class="pbar"><i style="width:${dp}%"></i></div>
+ <div class="phead2"><b>إنجاز اليوم</b>${pring(dp,1)}</div>
  <p class="small">كل صلاة ليها نسبة: الصلاة نفسها ٥٠٪، وسننها ٢٥٪، وأذكار بعدها ٢٥٪. الصلاة اللي ملهاش سنن: ٥٠٪ للصلاة و٥٠٪ للأذكار.</p>`;
- h+=fs.map(f=>{const pc=pctFor(dk,f);return `<div class="pcard"><div class="phead2"><b>${esc(f.title)}</b><span class="pct">${pn(pc)}</span></div><div class="pbar"><i style="width:${pc}%"></i></div>
+ h+=fs.map(f=>{const pc=pctFor(dk,f);return `<div class="pcard"><div class="phead2"><b>${esc(f.title)}</b>${pring(pc)}</div>
  ${pcheck(dk,f.id,'صليت '+f.title)}
  ${(f.sunan||[]).map((s,i)=>pcheck(dk,f.id+'.s'+i,s.title)).join('')}
  <div class="psub">أذكار بعد الصلاة</div>${ad.map((a,i)=>pcheck(dk,f.id+'.a'+i,a.title)).join('')}</div>`}).join('');
