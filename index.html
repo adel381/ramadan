@@ -763,6 +763,7 @@ function mpBuild(sn,ay){
  mpMS.pages=pages;
  const t=window.QURAN.t[sn-1]||[];
  pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+(sn<114?mpNextPage(sn):'');
+ pager.querySelectorAll('.mpage .mbody').forEach(b=>{if(b.scrollHeight>b.clientHeight+1)b.classList.add('mscroll')});
  let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
  mpGo(k);mpRefresh();try{mpSync()}catch(e){}
  if(TJ.on)loadTajweed(sn);
