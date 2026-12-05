@@ -103,6 +103,43 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .inst{padding-right:22px;line-height:2.1;margin:6px 0}
 
 [hidden]{display:none!important}
+.mreader{--mbg:#fbf5e4;--mink:#1c1a14;--mgreen:#0e5a47;--mgreen2:#1b7d65;background:var(--mbg);padding-top:0}
+.mtb{flex:none;display:flex;align-items:center;gap:0;background:var(--mgreen);color:#fff;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;direction:rtl}
+.mtb .ib{flex:1 1 0;min-width:0;height:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;border-radius:50%;cursor:pointer;text-decoration:none;padding:0}
+.mtb .ib:active{background:rgba(255,255,255,.2)}
+.mreader .mpager,.mreader .mpage{background:var(--mbg)}
+.mreader .mbody.mush{color:var(--mink)}
+.mreader .mh{color:var(--mgreen)}
+.mreader .mush .an{color:var(--mgreen)}
+.mreader .cart{background:var(--mbg);border-color:var(--mgreen2);color:var(--mgreen)}
+.mreader .shead{background:#efe4c2;border-color:#b79b4d;color:var(--mgreen)}
+.mreader .mbody .basm{color:var(--mgreen)}
+.mnote{position:absolute;left:0;right:0;bottom:100%;max-height:42vh;overflow:auto;background:var(--mbg);color:var(--mink);padding:0 14px;direction:rtl;box-shadow:0 -6px 14px rgba(0,0,0,.12);z-index:2}
+.mnote p{margin:4px 0}
+#tjbox:empty,#tjstat:empty{display:none}
+.mbar2{position:relative;flex:none;background:var(--mgreen);color:#fff;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.mslrow{display:flex;align-items:center;gap:10px;direction:rtl}
+.mslrow input{flex:1;min-width:0;accent-color:#a9e6cf;height:22px;margin:0}
+.mslrow #mpos{margin:0;white-space:nowrap;font-size:13px;color:#d8f1e7}
+.mrow2{display:flex;justify-content:space-around;align-items:center;margin-top:6px;direction:rtl}
+.rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--mgreen2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rb:active{filter:brightness(1.25)}
+.mreader.night{--mbg:#12181a;--mink:#ece6d2;--mgreen:#0a3a30;--mgreen2:#14604e}
+.night .mh,.night .mush .an,.night .cart,.night .mbody .basm{color:#8fd3bd}
+.night .shead{background:#1d2a28;color:#8fd3bd;border-color:#4a6a60}
+.night .mpanel,.night .mlist{background:#12181a;color:#ece6d2}
+.night .mpanel .mtop{background:#12181a}
+.night .mpanel .btn,.night .mpanel .mres,.night .mpanel a.btn{background:#1b2426;color:#ece6d2;border-color:#2c3a3d}
+.night .mpanel .srow,.night .mpanel a{color:#ece6d2}
+.night .mpanel .mres b,.night .mnote a{color:#8fd3bd}
+.night .tjpanel,.night .tjleg{background:#1b2426;color:#ece6d2;border-color:#2c3a3d}
+.night .bayt{color:#8fd3bd}
+.night .chip{color:#ece6d2;border-color:#2c3a3d}
+.night .madda_necessary{color:#9aa8ff}.night .madda_obligatory{color:#7f93ff}.night .madda_permissible{color:#8d9cff}.night .madda_normal{color:#7fa0ff}
+.night .ham_wasl,.night .laam_shamsiyah,.night .slnt{color:#9aa0a6}
+.night .mush .ay.sel{background:#2a2a1c;box-shadow:inset 0 0 0 2px #5c5530}
+.night .mush .ay.playing{background:#1a3a33;box-shadow:inset 0 0 0 2px #2f6e5d}
+
 .mreader{position:fixed;left:0;right:0;top:0;bottom:0;height:100vh;height:100dvh;z-index:20;background:#fffdfb;display:flex;flex-direction:column}
 .mreader{padding-top:env(safe-area-inset-top)}
 .mpager{overscroll-behavior-x:contain}
@@ -494,7 +531,8 @@ const TJBAYT={
  madda_obligatory:'وَوَاجِبٌ إِنْ جَاءَ قَبْلَ هَمْزَةِ · مُتَّصِلًا إِنْ جُمِعَا بِكِلْمَةِ',
  madda_permissible:'وَجَائِزٌ إِذَا أَتَى مُنْفَصِلًا · أَوْ عَرَضَ السُّكُونُ وَقْفًا مُسْجَلًا'
 };
-let TJ={on:false,data:{},busy:{}};
+const tjPref=()=>{try{return localStorage.getItem('ramadan.tj.v1')!=='0'}catch(e){return true}};
+let TJ={on:tjPref(),data:{},busy:{}};
 function tjParse(t){
  const re=/<tajweed class=([a-z_]+)>|<\/tajweed>|<span class=end>[\s\S]*?<\/span>/g;
  const ch=[],cl=[];let i=0,m,cur=null;
@@ -539,7 +577,8 @@ function tjColour(my,tj){
  return html;
 }
 async function loadTajweed(sn){
- if(TJ.data[sn]||TJ.busy[sn])return;
+ if(TJ.data[sn]){paintTajweed(sn);return}
+ if(TJ.busy[sn])return;
  TJ.busy[sn]=1;
  try{
   const r=await fetch('https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number='+sn);
@@ -576,7 +615,9 @@ const BMK='ramadan.bookmark.v1',LPK='ramadan.lastpos.v1';
 const lsget=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.s>=1&&v.s<=114&&v.a>=1?v:null}catch(e){return null}};
 const lsset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let BM=lsget(BMK),LP=lsget(LPK);
-const mpMS={s:0,pages:[],cur:0,fs:25,rt:null,zt:null};
+const mfsGet=()=>{try{const v=+localStorage.getItem('ramadan.mfs.v1');return v>=20&&v<=36?v:25}catch(e){return 25}};
+const mpMS={s:0,pages:[],cur:0,fs:mfsGet(),rt:null,zt:null};
+const nightGet=()=>{try{return localStorage.getItem('ramadan.night.v1')==='1'}catch(e){return false}};
 function mpStart(){return BM?{s:BM.s,a:BM.a}:LP?{s:LP.s,a:LP.a}:{s:1,a:1}}
 function mpJuz(s,a){const js=(window.QURAN&&window.QURAN.j)||[];let r=1;for(const x of js){if(x[1]<s||(x[1]===s&&x[2]<=a))r=x[0];else break}return r}
 const mpAy=(t,i)=>`<span class="ay" data-s="${mpMS.s}" data-a="${i+1}" id="a${i+1}">${esc(t[i])}<span class="an">${n(i+1)}</span></span>`;
@@ -649,8 +690,9 @@ function mpBmLabel(){
  return 'سورة '+ayNm(BM.s)+' · آية '+n(BM.a)+pg;
 }
 function mpRefresh(){
+ const sl=document.getElementById('mslide');if(sl){sl.max=Math.max(1,mpMS.pages.length);sl.value=Math.min(mpMS.cur+1,Math.max(1,mpMS.pages.length))}
  const pos=document.getElementById('mpos');
- if(pos)pos.textContent='صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' في سورة '+ayNm(mpMS.s)+(BM?' · علامتك: '+mpBmLabel():'');
+ if(pos)pos.textContent='صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' · '+ayNm(mpMS.s);
  const bb=document.getElementById('mbmgo');
  if(bb){bb.hidden=!BM;bb.textContent='علامتي';bb.title=mpBmLabel()}
  const gr=document.getElementById('mpgrid');if(gr&&gr.dataset.n!==String(mpMS.pages.length)){gr.dataset.n=String(mpMS.pages.length);gr.innerHTML=mpMS.pages.map((p,k)=>`<button type="button" class="btn" data-m="gopage" data-k="${k}">${n(k+1)}</button>`).join('')}
@@ -696,7 +738,12 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='astop')mpAudStop();
  else if(/^k(start|new|cancel|open|done)$/.test(m))mpKh(m,b);
  else if(m==='bmgo')mpGoBm();
- else if(m==='tj'){TJ.on=!TJ.on;b.textContent=TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد';if(TJ.on)loadTajweed(mpMS.s);else mpPlain()}
+ else if(m==='tj'){TJ.on=!TJ.on;try{localStorage.setItem('ramadan.tj.v1',TJ.on?'1':'0')}catch(e){}document.querySelectorAll('#mreader [data-m="tj"]').forEach(x=>{x.textContent=TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'});if(TJ.on)loadTajweed(mpMS.s);else mpPlain()}
+ else if(m==='night'){const r=document.getElementById('mreader');if(r){const on=!r.classList.contains('night');r.classList.toggle('night',on);try{localStorage.setItem('ramadan.night.v1',on?'1':'0')}catch(e){}document.querySelectorAll('#mreader [data-m="night"]').forEach(x=>{if(x.classList.contains('ib'))x.innerHTML=on?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');else x.textContent=on?'إيقاف الوضع الليلي':'تشغيل الوضع الليلي'})}}
+ else if(m==='fs'){mpMS.fs=Math.min(36,Math.max(20,mpMS.fs+(+b.dataset.v)));try{localStorage.setItem('ramadan.mfs.v1',String(mpMS.fs))}catch(e){}const v=document.getElementById('mfsv');if(v)v.textContent=n(mpMS.fs);const pg=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)];mpBuild(mpMS.s,pg?pg.a:1)}
+ else if(m==='locate'){const kp=khActive()&&window.QURAN?khPlanOf(khActive()):null;const st=document.getElementById('tjstat');if(kp){const l=ayLoc(kp.cur);mpGoto(l.s,l.a)}else if(BM)mpGoBm();else if(st)st.textContent='مفيش ختمة ولا علامة قراءة لسه. دوس على أيقونة العلامة عشان تحط علامة.'}
+ else if(m==='openp'){mpOpen('mlist');const t=document.querySelector('#mlist [data-t="p"]');if(t)t.click()}
+ else if(m==='play2'){if(mpRec())mpAudToggle();else{const st=document.getElementById('tjstat');if(st)st.textContent='الصوت لسه مش متفعّل في النسخة دي. جاي في النسخة الجاية.'}}
  else if(/^kh(act|done|open|ren|del)$/.test(m)){khDo(m,b);return}
 });
 // ===== بحث، ختمة، صوت، فهرس =====
@@ -784,21 +831,58 @@ function mpAudToggle(){
  if(!pg)return;
  const from=sel?+sel.dataset.a:pg.a;MPA.q=[];const tl=window.QURAN.t[mpMS.s-1].length;for(let a=from;a<=tl;a++)MPA.q.push(a);MPA.i=0;mpAudNext();
 }
-document.getElementById('app').addEventListener('input',e=>{if(e.target&&e.target.id==='msq')mpSearch(e.target.value)});
+document.getElementById('app').addEventListener('input',e=>{if(e.target&&e.target.id==='msq')mpSearch(e.target.value);if(e.target&&e.target.id==='mslide'){const k=Math.max(0,+e.target.value-1);if(k!==mpMS.cur)mpGo(k)}});
+const MI=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MIC={
+ back:'<path d="M9 6l6 6-6 6"/>',
+ set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+ loc:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ notes:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',
+ bm:'<path d="M7 3h10v18l-5-4-5 4z"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
+ book:'<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>',
+ cr:'<path d="M9 6l6 6-6 6"/>',
+ cl:'<path d="M15 6l-6 6 6 6"/>',
+ srch:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'
+};
 function quranReader(sn,ay){
  if(!window.QURAN){loadQuran();return `<p><a class="back" href="#/">← الرجوع</a></p><p class="small" id="qmsg">بيحمّل النص أول مرة، وبعدها بيفضل محفوظ على جهازك…</p>`}
  if(!(sn>=1&&sn<=114))return `<p><a class="back" href="#/">← الرجوع</a></p><p>السورة مش موجودة.</p>`;
  mpMS.s=sn;mpMS.pages=[];mpMS.cur=0;mpAudStop();
  const go=()=>mpBuild(sn,ay);
  setTimeout(()=>{try{(document.fonts&&document.fonts.load?document.fonts.load('25px QuranHafs','بسم'):Promise.resolve()).then(go,go)}catch(e){go()}},30);
- return `<div class="mreader" id="mreader">
- <div class="mtop"><a class="back" href="#/">← الرئيسية</a><b>سورة ${esc(ayNm(sn))}</b><button type="button" class="btn" data-m="list">السور</button></div>
+ return `<div class="mreader${nightGet()?' night':''}" id="mreader">
+ <div class="mtb">
+  <a class="ib" href="#/" aria-label="الرئيسية">${MI(MIC.back)}</a>
+  <button type="button" class="ib" data-m="open" data-p="mset" aria-label="الإعدادات">${MI(MIC.set)}</button>
+  <button type="button" class="ib" data-m="open" data-p="mlist" aria-label="الفهرس">${MI(MIC.list)}</button>
+  <button type="button" class="ib" data-m="locate" aria-label="روح لمكانك (الختمة أو العلامة)">${MI(MIC.loc)}</button>
+  <button type="button" class="ib" data-m="night" aria-label="الوضع الليلي">${nightGet()?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI(MIC.moon)}</button>
+  <a class="ib" href="#/s/lessons" aria-label="الدروس">${MI(MIC.notes)}</a>
+  <button type="button" class="ib" data-m="bm" aria-label="إضافة علامة للقراءة">${MI(MIC.bm)}</button>
+ </div>
  <div class="mpager" id="mpager" dir="rtl"></div>
- <div class="mbar"><div id="tjbox"></div><p class="small" id="tjstat"></p>
-  <div class="row"><button type="button" class="btn" data-m="open" data-p="msearch">بحث عن آية</button><button type="button" class="btn" data-m="open" data-p="mlist">الفهرس</button><a class="btn" href="#/khatma">${khActive()?'الختمة':'إضافة ختمة'}</a></div>
-  <div class="row"><button type="button" class="btn" data-m="bm">إضافة علامة للقراءة</button><button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></div>
-  <div class="maud" id="maudp" hidden><button type="button" class="btn" id="mplay" data-m="play">تشغيل</button><button type="button" class="btn" data-m="aprev" aria-label="الآية السابقة">السابقة</button><button type="button" class="btn" data-m="anext" aria-label="الآية التالية">التالية</button><button type="button" class="btn" data-m="astop">إيقاف</button><span class="small" style="flex-basis:100%">الصوت بيشتغل من الإنترنت آية آية. على الآيفون ممكن يقف لو قفلت الشاشة.</span><span class="st" id="maust">${mpRec()?'القارئ: '+esc(mpRec().name||''):'القارئ لسه ما اتحددش'}</span></div>
-  <div class="row" style="align-items:center"><button type="button" class="btn" data-m="pn" aria-label="الصفحة السابقة">السابقة ›</button><p class="small" id="mpos" style="flex:1;text-align:center"></p><button type="button" class="btn" data-m="pp" aria-label="الصفحة التالية">‹ التالية</button></div></div>
+ <div class="mbar2">
+  <div class="mnote"><div id="tjbox"></div><p class="small" id="tjstat"></p></div>
+  <div class="mslrow"><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
+  <div class="mrow2">
+   <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
+   <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
+   <button type="button" class="rb" data-m="openp" aria-label="صفحات المصحف">${MI(MIC.book)}</button>
+   <button type="button" class="rb" data-m="pn" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
+   <button type="button" class="rb" data-m="pp" aria-label="الصفحة التالية">${MI(MIC.cl)}</button>
+   <button type="button" class="rb" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
+  </div>
+ </div>
+ <div class="mpanel" id="mset" hidden><div class="mtop"><b>الإعدادات</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
+  <h3>حجم الخط</h3><div class="row" style="align-items:center"><button type="button" class="btn" data-m="fs" data-v="-1" aria-label="تصغير الخط">أ −</button><b id="mfsv" style="min-width:2.5em;text-align:center">${n(mpMS.fs)}</b><button type="button" class="btn" data-m="fs" data-v="1" aria-label="تكبير الخط">أ +</button></div>
+  <h3>ألوان التجويد</h3><p><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></p><p class="small">الألوان بتتحمّل من الإنترنت أول مرة لكل سورة. من غير نت بيظهر النص عادي.</p>
+  <h3>الوضع الليلي</h3><p><button type="button" class="btn" data-m="night">${nightGet()?'إيقاف الوضع الليلي':'تشغيل الوضع الليلي'}</button></p>
+  <h3>الختمة والعلامة</h3><p><a class="btn" href="#/khatma">${khActive()?'الختمة':'إضافة ختمة'}</a> <button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></p>
+  <p class="small">الصوت: لسه مش متفعّل في النسخة دي.</p>
+ </div>
  <div class="mpanel" id="msearch" hidden><div class="mtop"><b>بحث عن آية</b><button type="button" class="btn" data-m="close">إغلاق</button></div><input type="search" class="msq" id="msq" placeholder="اكتب كلمة أو جزء من آية" aria-label="بحث عن آية" autocomplete="off"><div id="msres"></div></div>
  <div class="mpanel" id="mlist" hidden><div class="mtop"><b>الفهرس</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
   <p class="small"><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></p><p class="small">اسحب يمين لشمال عشان تقلب الصفحة. اضغط على أي آية: أحكام التجويد فيها بتظهر، وعلامة القراءة والصوت بيبدأوا منها.</p><div class="mtabs"><button type="button" class="btn" data-m="tab" data-t="s" aria-pressed="true">السور</button><button type="button" class="btn" data-m="tab" data-t="j" aria-pressed="false">الأجزاء</button><button type="button" class="btn" data-m="tab" data-t="p" aria-pressed="false">الصفحات</button></div>
