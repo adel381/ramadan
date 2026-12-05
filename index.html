@@ -709,6 +709,7 @@ function mpPaginate(sn,pw,ph,fs){
   pg.fs=cur;pg.scroll=box.scrollHeight>box.clientHeight+1;
  }
  document.body.removeChild(box);
+ MPC[ck]=pages;
  return pages;
 }
 function mpPaginateFit(sn,pw,ph,fs){
@@ -737,7 +738,6 @@ function mpPaginateFit(sn,pw,ph,fs){
   pages.push({a:from+1,b:i,fs:cur});
  }
  document.body.removeChild(box);
- MPC[ck]=pages;
  return pages;
 }
 function mpPageHTML(sn,p,k,t,d){
