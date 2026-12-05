@@ -84,6 +84,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mush .ay{cursor:pointer;border-radius:6px;padding:1px 2px}
 .mush .ay.sel{background:#fdf3dc;box-shadow:inset 0 0 0 2px #f0dcae}
 .range{font-size:18px;font-weight:700;color:var(--deep);margin:6px 0 2px}
+.tjc{float:left;min-height:32px;padding:2px 10px;font-size:13px}
 .tjpanel{border:1px solid var(--hair);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fff}
 .tjleg{border:1px solid var(--hair);border-radius:10px;padding:8px 12px;margin:12px 0;background:#fff;font-size:14px}
 .tjleg summary{font-weight:700;color:var(--deep);cursor:pointer}
@@ -618,7 +619,7 @@ function showRules(sp){
  sp.classList.add('sel');
  const seen=[];sp.querySelectorAll('.tj').forEach(s=>{const c=[...s.classList].find(x=>x!=='tj');if(c&&seen.indexOf(c)<0)seen.push(c)});
  const ref=ayNm(+sp.dataset.s)+' '+n(+sp.dataset.a);
- box.innerHTML=seen.length?`<div class="tjpanel"><b>أحكام التجويد في ${esc(ref)}</b><div>${seen.map(c=>`<span class="chip"><i style="background:${(TJRULES[c]||['','#999'])[1]}"></i>${(TJRULES[c]||[c])[0]}</span>`).join('')}</div>${seen.filter(c=>TJBAYT[c]).map(c=>`<p class="bayt">${TJBAYT[c]}<br><span class="small">المقدمة الجزرية، باب المدود</span></p>`).join('')}</div>`:`<div class="tjpanel"><b>${esc(ref)}</b><p class="small">مفيش أحكام تجويد متلوّنة في الآية دي، أو ألوان التجويد لسه ما اتحمّلتش.</p></div>`;
+ box.innerHTML=seen.length?`<div class="tjpanel"><b>أحكام التجويد في ${esc(ref)}</b><button type="button" class="btn tjc" data-m="tjclose" aria-label="إغلاق">إغلاق</button><div>${seen.map(c=>`<span class="chip"><i style="background:${(TJRULES[c]||['','#999'])[1]}"></i>${(TJRULES[c]||[c])[0]}</span>`).join('')}</div>${seen.filter(c=>TJBAYT[c]).map(c=>`<p class="bayt">${TJBAYT[c]}<br><span class="small">المقدمة الجزرية، باب المدود</span></p>`).join('')}</div>`:`<div class="tjpanel"><b>${esc(ref)}</b><p class="small">مفيش أحكام تجويد متلوّنة في الآية دي، أو ألوان التجويد لسه ما اتحمّلتش.</p></div>`;
 }
 // ===== المصحف بالصفحات: صفحات أفقية من اليمين لليسار، الآية ما بتتقطعش بين صفحتين =====
 const BMK='ramadan.bookmark.v1',LPK='ramadan.lastpos.v1';
@@ -742,6 +743,20 @@ function mpPlain(){
  const t=(window.QURAN&&window.QURAN.t[mpMS.s-1])||[];
  document.querySelectorAll('#mpager .ay').forEach(sp=>{const i=(+sp.dataset.a)-1;if(t[i]!==undefined)sp.innerHTML=esc(t[i])+`<span class="an">${n(i+1)}</span>`});
 }
+(function(){
+ const root=document.getElementById('app');
+ let tm=null,sp=null,x0=0,y0=0,mv=false;
+ const cancel=()=>{clearTimeout(tm);tm=null;sp=null};
+ root.addEventListener('pointerdown',e=>{
+  const a=e.target.closest('.mush .ay');if(!a)return;
+  sp=a;mv=false;x0=e.clientX;y0=e.clientY;clearTimeout(tm);
+  tm=setTimeout(()=>{if(sp&&!mv){showRules(sp);try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}}},520);
+ },{passive:true});
+ root.addEventListener('pointermove',e=>{if(!sp)return;if(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10){mv=true;clearTimeout(tm)}},{passive:true});
+ root.addEventListener('pointerup',cancel,{passive:true});
+ root.addEventListener('pointercancel',cancel,{passive:true});
+ root.addEventListener('pointerleave',cancel,{passive:true});
+})();
 document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='mpager')return;clearTimeout(mpMS.rt);mpMS.rt=setTimeout(mpSync,90)},true);
 window.addEventListener('resize',()=>{if(!document.getElementById('mpager'))return;clearTimeout(mpMS.zt);mpMS.zt=setTimeout(()=>{const pg=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)];mpBuild(mpMS.s,pg?pg.a:1)},350)});
 document.getElementById('app').addEventListener('click',e=>{
@@ -764,6 +779,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='astop')mpAudStop();
  else if(/^k(start|new|cancel|open|done)$/.test(m))mpKh(m,b);
  else if(m==='bmgo')mpGoBm();
+ else if(m==='tjclose'){const b2=document.getElementById('tjbox');if(b2)b2.innerHTML='';document.querySelectorAll('.mush .ay.sel').forEach(x=>x.classList.remove('sel'))}
  else if(m==='tj'){TJ.on=!TJ.on;try{localStorage.setItem('ramadan.tj.v1',TJ.on?'1':'0')}catch(e){}document.querySelectorAll('#mreader [data-m="tj"]').forEach(x=>{x.textContent=TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'});if(TJ.on)loadTajweed(mpMS.s);else mpPlain()}
  else if(m==='night'){const r=document.getElementById('mreader');if(r){const on=!r.classList.contains('night');r.classList.toggle('night',on);try{localStorage.setItem('ramadan.night.v1',on?'1':'0')}catch(e){}document.querySelectorAll('#mreader [data-m="night"]').forEach(x=>{if(x.classList.contains('ib'))x.innerHTML=on?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');else x.textContent=on?'إيقاف الوضع الليلي':'تشغيل الوضع الليلي'})}}
  else if(m==='fs'){mpMS.fs=Math.min(36,Math.max(20,mpMS.fs+(+b.dataset.v)));try{localStorage.setItem('ramadan.mfs.v1',String(mpMS.fs))}catch(e){}const v=document.getElementById('mfsv');if(v)v.textContent=n(mpMS.fs);const pg=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)];mpBuild(mpMS.s,pg?pg.a:1)}
@@ -1077,7 +1093,11 @@ function render(keep){
  const y=ky;document.getElementById('app').innerHTML=h;window.scrollTo(0,y);
 }
 document.getElementById('app').addEventListener('click',e=>{
- const ael=e.target.closest('.mush .ay');if(ael){showRules(ael);return}
+ const ael=e.target.closest('.mush .ay');
+ const tjboxEl=document.getElementById('tjbox');
+ const clearRules=()=>{if(tjboxEl&&tjboxEl.innerHTML){tjboxEl.innerHTML='';document.querySelectorAll('.mush .ay.sel').forEach(x=>x.classList.remove('sel'))}};
+ if(ael){clearRules();return}
+ if(e.target.closest('#mpager')){clearRules();return}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.w){W.mode=b.dataset.w;delete W.days;W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}
  else if(b.dataset.wdays){W.mode='custom';W.days=+b.dataset.wdays;W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}
