@@ -842,7 +842,7 @@ function mpBodyHTML(p,col){
    if(col&&col[sg.s]&&col[sg.s][a-1]){try{cls=tjCls(txt,col[sg.s][a-1])}catch(e){cls=null}}
    let h='';
    for(let i=0;i<info.tks.length;i++){
-    if(i&&brk[w])h+='<br>';
+    if(brk[w]&&(i>0||w>0))h+='<br>';
     const tk=info.tks[i];
     h+=(i?' ':'')+(cls?tjRender(txt,cls,tk.st,tk.en):esc(tk.t));
     w++;
