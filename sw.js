@@ -1,4 +1,4 @@
-const CACHE='ramadan-prep-v26f';
+const CACHE='ramadan-prep-v27a';
 const AUC='ramadan-audio-v1';
 const TJC='ramadan-tajweed-v1';
 const QFC='ramadan-qcf-v1';
