@@ -721,14 +721,14 @@ window.ATHKAR = {
     }
   }
 ] },
-    { "id": "masa", "title": "أذكار المساء", "items": [] },
-    { "id": "ba3d-salah", "title": "الأذكار بعد السلام من الصلاة", "items": [] },
-    { "id": "nawm", "title": "أذكار النوم", "items": [] },
-    { "id": "istiqaz", "title": "أذكار الاستيقاظ من النوم", "items": [] },
-    { "id": "thawb", "title": "دعاء لبس الثوب", "items": [] },
-    { "id": "thawb-jadid", "title": "دعاء لبس الثوب الجديد", "items": [] },
-    { "id": "li-man-labis", "title": "الدعاء لمن لبس ثوبًا جديدًا", "items": [] },
-    { "id": "wad3-thawb", "title": "ما يقول إذا وضع ثوبه", "items": [] }
+    { "id": "masa", "title": "أذكار المساء", "items": [], "file": "adhkar/masa.json", "count": 21 },
+    { "id": "ba3d-salah", "title": "الأذكار بعد السلام من الصلاة", "items": [], "file": "adhkar/ba3d-salah.json", "count": 8 },
+    { "id": "nawm", "title": "أذكار النوم", "items": [], "file": "adhkar/nawm.json", "count": 13 },
+    { "id": "istiqaz", "title": "أذكار الاستيقاظ من النوم", "items": [], "file": "adhkar/istiqaz.json", "count": 4 },
+    { "id": "thawb", "title": "دعاء لبس الثوب", "items": [], "file": "adhkar/thawb.json", "count": 1 },
+    { "id": "thawb-jadid", "title": "دعاء لبس الثوب الجديد", "items": [], "file": "adhkar/thawb-jadid.json", "count": 1 },
+    { "id": "li-man-labis", "title": "الدعاء لمن لبس ثوبًا جديدًا", "items": [], "file": "adhkar/li-man-labis.json", "count": 2 },
+    { "id": "wad3-thawb", "title": "ما يقول إذا وضع ثوبه", "items": [], "file": "adhkar/wad3-thawb.json", "count": 1 }
   ]
 };
 
