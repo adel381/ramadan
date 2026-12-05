@@ -392,11 +392,19 @@ function lessonPage(i){
  ${l.link?`<p class="lrow"><span class="lic">${LICON.link}</span><a href="${esc(l.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
  <p><a class="back" href="#/s/lessons">← الرجوع للدروس</a></p>`;
 }
+const PREP={fasting:[2,3,4],quran:[1],charity:[5]};
+function prepHTML(id,dk){
+ const B=L('before'),ix=(PREP[id]||[]).filter(i=>B[i]);
+ const ni=id==='fasting'?`<h2>النية</h2><p class="small">اكتب نويت إيه النهارده.</p><textarea class="jbox" data-j="niyyah" data-k="${dk}" rows="3" dir="rtl" placeholder="نويت ..." aria-label="النية">${esc((J.niyyah&&J.niyyah[dk])||'')}</textarea><p class="small">بيتحفظ لوحده على جهازك وأنت بتكتب، ولكل يوم نيته.</p>`:'';
+ if(!ni&&!ix.length)return '';
+ return ni+(ix.length?`<h2>جهّز نفسك</h2><p class="small">اقتراحات عملية للتحضير، مش نصوص شرعية.</p>${ix.map(i=>check('b'+i,B[i])).join('')}`:'');
+}
 function secPage(sc,i,day){
  const today=cairoKey(),dk=/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day:today,jd=J[sc.id]||{},past=Object.keys(jd).filter(k=>k<today&&jd[k]&&jd[k].trim()).sort().reverse();
  const r=remOf(sc,i),f=(Array.isArray(sc.fadl)?sc.fadl:[]).filter(x=>!r||x.text!==r.text),lk=Array.isArray(sc.lessons)?sc.lessons:[];
  return `<p><a class="back" href="#/">← الرجوع</a></p><h1>${esc(sc.title)}</h1>
  ${r?`<h2>تذكير اليوم</h2>${q(r)}`:''}
+ ${prepHTML(sc.id,dk)}
  ${sc.id==='prayer'?prayerHTML(dk,today):''}
  ${sc.id==='adhkar'?adhkarHTML():''}
  ${sc.id==='quran'?quranHTML(dk):''}
@@ -448,7 +456,6 @@ function render(keep){
  <p>أول رمضان المتوقع: <strong>${startLabel}</strong></p>
  <p class="small">هذا الموعد حساب فلكي من المعهد القومي للبحوث الفلكية والجيوفيزيقية. التأكيد الرسمي برؤية الهلال مساء ليلة ${n(29)} شعبان من دار الإفتاء المصرية. لو اتأخر يوم، اضغط الزر.</p>
  <div class="row"><button type="button" class="btn" data-o="0" aria-pressed="${st.offset===0}">الاثنين ${n(8)} فبراير (المتوقع)</button><button type="button" class="btn" data-o="1" aria-pressed="${st.offset===1}">الثلاثاء ${n(9)} فبراير (لو اتأخر)</button></div>
- <h2>جهّز نفسك من دلوقتي</h2><p class="small">اقتراحات عملية للتحضير، مش نصوص شرعية.</p>${L('before').map((b,i)=>check('b'+i,b)).join('')}
  <h2>خطة اليوم ${n(sd)}</h2>
  <div class="days" role="group" aria-label="اختر اليوم">${Array.from({length:30},(_,i)=>i+1).map(d=>`<button type="button" class="day" data-d="${d}" aria-label="اليوم ${n(d)}" aria-pressed="${d===sd}">${n(d)}</button>`).join('')}</div>
  <p class="small">المهام المكتملة: ${n(total)} من ${n(120)}</p>
