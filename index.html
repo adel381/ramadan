@@ -775,9 +775,14 @@ function mpGo(k){
 }
 function mpSync(){
  const pager=document.getElementById('mpager');if(!pager||!mpMS.pages.length)return;
- const k=Math.min(Math.max(Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth),0),mpMS.pages.length-1);
+ const k=Math.min(Math.max(Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth),0),pager.children.length-1);
  const el=pager.children[k];
- if(el&&el.dataset&&el.dataset.nx){location.hash='#/q/'+(mpMS.s+1)+'/1';return}
+ if(el&&el.dataset&&el.dataset.nx){
+  const ns=mpMS.s+1;
+  if(ns<=114){try{history.pushState(null,'','#/q/'+ns+'/1')}catch(e){location.hash='#/q/'+ns+'/1'}
+   mpMS.s=ns;mpMS.pages=[];mpBuild(ns,1)}
+  return
+ }
  mpMS.cur=k;LP={s:mpMS.s,a:mpMS.pages[k].a};lsset(LPK,LP);mpRefresh();
 }
 function mpPageOf(a){return mpMS.pages.findIndex(p=>a>=p.a&&a<=p.b)}
