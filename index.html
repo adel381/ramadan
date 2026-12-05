@@ -697,7 +697,7 @@ function mpPaginate(sn,pw,ph,fs){
   pages.push({num:p+1,a:a1-sStart+1,b:a2-sStart+1});
  }
  for(const pg of pages){
-  let cur=fs;
+  let cur=Math.min(44,fs+8);
   for(;;){
    box.style.fontSize=cur+'px';
    const head=pg.a===1?mpHead(sn):'';
@@ -719,8 +719,8 @@ function mpPaginateFit(sn,pw,ph,fs){
  document.body.appendChild(box);
  const pages=[];let i=0;
  while(i<t.length){
-  const first=pages.length===0;let cur=fs;
-  box.style.fontSize=fs+'px';box.innerHTML=first?mpHead(sn):'';
+  const first=pages.length===0;let cur=Math.min(44,fs+8);
+  box.style.fontSize=cur+'px';box.innerHTML=first?mpHead(sn):'';
   const from=i,tpl=document.createElement('template');
   while(i<t.length){
    tpl.innerHTML=mpAy(t,i);
