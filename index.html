@@ -1779,9 +1779,9 @@ async function loadCat(id){
  if(CATS[id]||CATLOAD[id])return CATS[id]||null;
  const cat=ATHKAR().categories.find(c=>c.id===id);if(!cat||!cat.file)return null;
  CATLOAD[id]=1;
- try{const ls=localStorage.getItem('ramadan.cat.'+id+'.v1');
+ try{const ls=localStorage.getItem('ramadan.cat.'+id+'.v2');
   if(ls){CATS[id]=JSON.parse(ls)||[]}
-  else{const r=await fetch(cat.file);if(!r.ok)throw new Error('http '+r.status);const j=await r.json();CATS[id]=Array.isArray(j.items)?j.items:[];try{localStorage.setItem('ramadan.cat.'+id+'.v1',JSON.stringify(CATS[id]))}catch(e){}}
+  else{const r=await fetch(cat.file);if(!r.ok)throw new Error('http '+r.status);const j=await r.json();CATS[id]=Array.isArray(j.items)?j.items:[];try{localStorage.setItem('ramadan.cat.'+id+'.v2',JSON.stringify(CATS[id]))}catch(e){}}
  }catch(e){CATLOAD[id]=0;const s=document.getElementById('catstat');if(s)s.textContent='مش قادر أجيب الأذكار دلوقتي. محتاج نت أول مرة بس.';return null}
  CATLOAD[id]=0;
  if(location.hash==='#/a/'+id)render(true);
