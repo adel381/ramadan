@@ -975,18 +975,21 @@ let MPCOL=(()=>{try{return localStorage.getItem('ramadan.mpcol.v1')==='1'}catch(
 const MPCOLF={};
 function mpColFit(pw){
  if(MPCOLF.w===pw&&MPCOLF.fs)return MPCOLF;
- const P=mpPages();let maxW=1;
+ const P=mpPages(),fits=[];
  try{
   const cv=document.createElement('canvas').getContext('2d');
   cv.font='100px "QuranHafs","Noto Naskh Arabic",serif';
   for(let k=0;k<P.length;k++){
    const p=P[k],counts=mpLineCounts(p.num),segs=mpSegs(p),toks=[];
    for(const sg of segs)for(let a=sg.a1;a<=sg.a2;a++){const inf=mpAyahInfo(sg.s,a);for(const t of inf.tks)toks.push(t.t)}
-   let idx=0;
-   for(let li=0;li<15;li++){const c=counts[li];if(!c)continue;const txt=toks.slice(idx,idx+c).join(' ');idx+=c;const w=cv.measureText(txt).width;if(w>maxW)maxW=w}
+   let idx=0,maxW=1;
+   for(let li=0;li<15;li++){const c=counts[li];if(!c)continue;const txt=toks.slice(idx,idx+c).join(' ');idx+=c;const wd=cv.measureText(txt).width;if(wd>maxW)maxW=wd}
+   fits.push(100*(pw-36)*0.995/maxW);
   }
  }catch(e){}
- const fs=Math.min(26,Math.max(14,100*(pw-36)*0.995/maxW));
+ let fs=19.5;
+ if(fits.length){fits.sort((a,b)=>a-b);fs=fits[Math.floor(0.25*(fits.length-1))]}
+ fs=Math.min(24,Math.max(15,fs));
  MPCOLF.w=pw;MPCOLF.fs=Math.round(fs*10)/10;MPCOLF.lh=Math.round(MPCOLF.fs*1.72);
  return MPCOLF;
 }
