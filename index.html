@@ -105,6 +105,7 @@ const L=k=>Array.isArray(C[k])?C[k]:[];
 const SEC=L('sections');
 const SVG=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS={
+ plan:SVG('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/><path d="M8 14h3"/>'),
  fasting:SVG('<path d="M20.4 14.6A8.6 8.6 0 1 1 9.4 3.6a7 7 0 0 0 11 11z" fill="currentColor" stroke="none"/>'),
  prayer:SVG('<path d="M12 3.6c-2.3 1.7-3.6 3.4-3.6 5 0 1.6 1.6 2.8 3.6 2.8s3.6-1.2 3.6-2.8c0-1.6-1.3-3.3-3.6-5z" fill="currentColor" stroke="none"/><path d="M5.5 20v-6h13v6"/><path d="M3.5 20h17"/>'),
  adhkar:SVG('<circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/><circle cx="5.5" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M12 16.5v4"/>'),
@@ -226,27 +227,37 @@ function loadQuran(){
  document.head.appendChild(s);
 }
 function wPlan(){
- if(!W.mode||!WDAYS[W.mode])return null;
- const days=WDAYS[W.mode],st=W.start||cairoKey();
+ if(!W.mode||(!WDAYS[W.mode]&&W.mode!=='custom'))return null;
+ const days=W.mode==='custom'?Math.max(1,Math.min(Math.round(+W.days)||30,365)):WDAYS[W.mode],st=W.start||cairoKey();
  const d=Math.min(Math.max(Math.round((dnum(cairoKey())-dnum(st))/86400000)+1,1),days);
  const from=Math.floor((d-1)*AYAHS/days)+1,to=(d>=days)?AYAHS:Math.floor(d*AYAHS/days);
  const pos=Math.min(Math.max(W.pos||0,0),AYAHS);
- return {days,d,from,to,pos,pct:Math.round(pos/AYAHS*100),mode:W.mode,done:W.last===cairoKey()};
+ return {days,d,from,to,pos,pct:Math.round(pos/AYAHS*100),mode:W.mode,done:W.last===cairoKey(),log:Array.isArray(W.log)?W.log:[]};
+}
+const wname=p=>p.mode==='custom'?'في '+n(p.days)+' يوم':WNAME[p.mode];
+const r1=x=>n(Math.round(x*10)/10);
+function khatmaCard(){
+ const p=wPlan();if(!p)return '';
+ if(!window.QURAN){loadQuran();return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b><span class="pct">${n(p.pct)}٪</span></div><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="small">يوم ${n(p.d)} من ${n(p.days)}</p><p class="small">بيحمّل ورد النهارده...</p><p class="small"><a class="btn" href="#/s/quran">الختمة</a></p></div>`}
+ const L=ayLoc(p.from);
+ return `<div class="pcard"><div class="phead2"><b>ختم القرآن</b><span class="pct">${n(p.pct)}٪</span></div><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="range">وردك النهارده: ${ayRange(p.from,p.to)}</p><p class="small">يوم ${n(p.d)} من ${n(p.days)} · ${p.done?'أتممت ورد النهارده':'ورد النهارده لسه'}</p><p class="small"><a class="btn" href="#/q/${L.s}/${L.a}">افتح ورد النهارده</a> <a class="btn" href="#/s/quran">الختمة</a></p></div>`;
 }
 function quranHTML(dk){
  const p=wPlan();
  let h=`<h2>الختمة والورد</h2>`;
  if(!p){
-  h+=`<p class="small">اختار خطة الختم، والتطبيق هيقولك ورد كل يوم بالآيات ويتابعه معاك.</p><div class="row">${Object.keys(WDAYS).map(k=>`<button type="button" class="btn" data-w="${k}">${WNAME[k]}</button>`).join('')}</div>`;
+  h+=`<p class="small">اختار خطة الختم، والتطبيق هيقولك ورد كل يوم بالآيات ويتابعه معاك.</p><div class="row">${Object.keys(WDAYS).map(k=>`<button type="button" class="btn" data-w="${k}">${WNAME[k]}</button>`).join('')}<button type="button" class="btn" data-wdays="60">في ${n(60)} يوم</button></div><p class="small">أو اختار عدد أيام تاني:</p><div class="row"><input type="number" id="wd" min="1" max="365" inputmode="numeric" placeholder="عدد الأيام" aria-label="عدد أيام الختمة" style="width:9em;font:inherit;padding:8px;border:1px solid var(--hair);border-radius:8px"><button type="button" class="btn" data-wcustom="1">ابدأ الختمة</button></div>`;
  }else{
   const L=ayLoc(p.from);
   h+=`<div class="pcard"><div class="phead2"><b>ورد النهارده</b><span class="pct">${n(p.pct)}٪</span></div>
   <div class="pbar"><i style="width:${p.pct}%"></i></div>
   <p class="range">${ayRange(p.from,p.to)}</p>
-  <p class="small">${n(p.to-p.from+1)} آية · خطة الختم ${WNAME[p.mode]} · يوم ${n(p.d)} من ${n(p.days)}</p>
+  <p class="small">${n(p.to-p.from+1)} آية · خطة الختم ${wname(p)} · يوم ${n(p.d)} من ${n(p.days)}</p>
+  <p class="small">تقريبًا ${r1(30/p.days)} جزء، أو ${r1(604/p.days)} صفحة في اليوم</p>
+  <p class="small">أيام تمت: ${n(p.log.length)} من ${n(p.days)} · آيات تمت: ${n(p.pos)} من ${n(AYAHS)} · المتبقي: ${n(AYAHS-p.pos)} آية</p>
   <p class="small">نطاق الختمة: ${ayRange(1,AYAHS)}</p>
   <button type="button" class="check" data-wt="${cairoKey()}" aria-pressed="${p.done}"><span class="box">${p.done?'✓':''}</span><span>أتممت الورد</span></button>
-  <p class="small"><a class="btn" href="#/q/${L.s}/${L.a}">افتح ورد النهارده</a> <button type="button" class="btn" data-wx="1">تغيير الخطة</button></p></div>`;
+  <p class="small"><a class="btn" href="#/q/${L.s}/${L.a}">افتح ورد النهارده</a> <button type="button" class="btn" data-wr="1">ابدأ من جديد</button> <button type="button" class="btn" data-wx="1">إيقاف الختمة</button></p></div>`;
  }
  return h;
 }
@@ -378,17 +389,25 @@ const remOf=(sc,i)=>{const r=Array.isArray(sc.reminders)?sc.reminders:[];return 
 const LICON={
  audio:SVG('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H5.5A1.5 1.5 0 0 1 4 17.5z"/><path d="M20 14h-3v5h1.5A1.5 1.5 0 0 0 20 17.5z"/>'),
  written:SVG('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/>'),
+ video:SVG('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'),
  link:SVG('<path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/>')
 };
-const LIC={audio:'صوتي',written:'مكتوب',link:'لينك'};
+const LIC={audio:'صوتي',video:'فيديو',written:'مكتوب',link:'لينك'};
 const LESSONS=()=>{const s=SEC.find(x=>x.id==='lessons');return s&&Array.isArray(s.lessons)?s.lessons:[]};
-const lrow=(l,i)=>`<a class="lrow" href="#/l/${i}"><span class="lic">${LICON.written}</span><b>${esc(l.title||'درس')}</b>${l.audio?`<span class="lic">${LICON.audio}</span>`:''}</a>`;
+const okSrc=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^[\w][\w.\/-]*$/.test(u));
+const isExt=u=>/^https:\/\//.test(u);
+const lkind=l=>l.type==='video'||(!l.type&&l.video&&!l.audio)?'video':(l.type==='audio'||l.audio)?'audio':'written';
+const lrow=(l,i)=>{const k=lkind(l);return `<a class="lrow" href="#/l/${i}"><span class="lic">${LICON[k]}</span><b>${esc(l.title||'درس')}</b>${l.duration?`<span class="small">${esc(l.duration)}</span>`:''}</a>`};
+function mediaNote(u){return isExt(u)?`<p class="small">${navigator.onLine===false?'مفيش نت دلوقتي. الدرس ده محتاج اتصال بالنت عشان يشتغل.':'الدرس ده محتاج اتصال بالنت عشان يشتغل.'}</p>`:`<p class="small">الملف محفوظ مع التطبيق.</p>`}
 function lessonPage(i){
  const l=LESSONS()[i];
  if(!l)return `<p><a class="back" href="#/s/lessons">← الرجوع للدروس</a></p><p>الدرس مش موجود.</p>`;
+ const k=lkind(l),au=okSrc(l.audio)?l.audio:'',vi=okSrc(l.video)?l.video:'';
  return `<p><a class="back" href="#/s/lessons">← الرجوع للدروس</a></p><h1>${esc(l.title||'درس')}</h1>
+ <p class="small"><span class="lic">${LICON[k]}</span> ${LIC[k]||''}${l.duration?` · ${esc(l.duration)}`:''}</p>
  ${l.text?`<div class="ltext">${esc(l.text)}</div>`:''}
- ${l.audio?`<p class="lrow"><span class="lic">${LICON.audio}</span><a href="${esc(l.audio)}" target="_blank" rel="noopener">اسمع الدرس</a></p>`:''}
+ ${au?`<audio controls preload="none" src="${esc(au)}" style="width:100%"></audio>${mediaNote(au)}`:''}
+ ${vi?`<video controls preload="none" playsinline src="${esc(vi)}" style="width:100%;max-height:60vh"></video>${mediaNote(vi)}`:''}
  ${l.link?`<p class="lrow"><span class="lic">${LICON.link}</span><a href="${esc(l.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
  <p><a class="back" href="#/s/lessons">← الرجوع للدروس</a></p>`;
 }
@@ -419,7 +438,7 @@ function secPage(sc,i,day){
  <p class="small" id="jstat">${jerr?'تعذّر الحفظ على هذا المتصفح':'بيتحفظ لوحده على جهازك وأنت بتكتب'}</p>
  ${past.length?`<h3>الأيام السابقة</h3><div class="plist">${past.map(k=>`<a class="pday" href="#/s/${esc(sc.id)}/${k}"><b>${esc(dateAr(k))}</b><span>${esc(jd[k].trim().split('\n')[0].slice(0,60))}</span></a>`).join('')}</div>`:''}
  ${sc.id==='quran'?quranMushaf():''}
- ${sc.id==='lessons'?`<h2>دروسي</h2>${lk.length?lk.map(lrow).join(''):`<p class="small">${esc(sc.intro||'لسه مفيش دروس هنا. ابعت الدرس ورابطه عشان يتضاف.')}</p>`}`:''}
+ ${sc.id==='lessons'?`<h2>دروسي</h2>${lk.length?lk.map(lrow).join(''):`<p class="small">الدروس هتنزل هنا قريبًا، صوتيات وفيديوهات.</p>`}`:''}
  ${f.length?`<h2>الفضل</h2>${qs(f)}`:''}
  <p><a class="back" href="#/">← الرجوع</a></p>`;
 }
@@ -453,9 +472,12 @@ function render(keep){
  const QD=L('quranDuas'),dua=QD.length?QD[(sd-1)%QD.length]:null,CH=L('charity');
  const total=Array.from({length:30},(_,i)=>i+1).reduce((a,d)=>a+['q','f','s','d','c'].filter(k=>k!=='c'&&st.checks[`d${d}${k}`]).length,0);
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
- let h=`<h1>الاستعداد لرمضان ${n(1448)}</h1><div class="fact">${fact}</div>
- ${niyyahHTML()}
- ${SEC.length?`<div class="tiles">${SEC.map(sc=>`<a class="tile" href="#/s/${esc(sc.id)}"><span class="ic" aria-hidden="true">${ICONS[sc.id]||'•'}</span><span>${esc(sc.title)}</span></a>`).join('')}</div>`:''}
+ if(location.hash!=='#/plan'){
+  const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})));
+  const hh=`<h1>الاستعداد لرمضان ${n(1448)}</h1>${niyyahHTML()}${khatmaCard()}<div class="tiles">${tl.map(x=>`<a class="tile" href="${x.href}"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.t}</span></a>`).join('')}</div>`;
+  document.getElementById('app').innerHTML=hh;window.scrollTo(0,ky);return;
+ }
+ let h=`<p><a class="back" href="#/">← الرجوع</a></p><h1>خطة اليوم</h1><div class="fact">${fact}</div>
  <p>عدّاد تنازلي لرمضان وخطة يومية لثلاثين يومًا: ورد قرآن، صيام، صدقة، ودعاء.</p>
  <div class="count"><div class="big">${over?n(0):started?n(dayNum):n(diff)}</div><div class="sub">${over?'الشهر خلص، تقبّل الله منا ومنكم':started?'يوم من رمضان':'يوم على أول رمضان'}</div></div>
  <p>أول رمضان المتوقع: <strong>${startLabel}</strong></p>
@@ -480,12 +502,15 @@ function render(keep){
 document.getElementById('app').addEventListener('click',e=>{
  const ael=e.target.closest('.mush .ay');if(ael){showRules(ael);return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.w){W.mode=b.dataset.w;W.start=cairoKey();W.pos=0;W.last='';wsave()}
- else if(b.dataset.wt){const p=wPlan();if(p&&W.last!==b.dataset.wt){W.pos=Math.max(W.pos||0,p.to);W.last=b.dataset.wt;wsave()}}
+ if(b.dataset.w){W.mode=b.dataset.w;delete W.days;W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}
+ else if(b.dataset.wdays){W.mode='custom';W.days=+b.dataset.wdays;W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}
+ else if(b.dataset.wcustom){const v=Math.round(+((document.getElementById('wd')||{}).value));if(!(v>=1&&v<=365)){const q=document.getElementById('wd');if(q){q.focus();q.style.borderColor='#b3261e'}return}W.mode='custom';W.days=v;W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}
+ else if(b.dataset.wr){if(W.mode){W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}}
+ else if(b.dataset.wt){const p=wPlan();if(p&&W.last!==b.dataset.wt){W.pos=Math.max(W.pos||0,p.to);W.last=b.dataset.wt;W.log=Array.isArray(W.log)?W.log:[];if(W.log.indexOf(b.dataset.wt)<0)W.log.push(b.dataset.wt);wsave()}}
  else if(b.dataset.tj){TJ.on=!TJ.on}
  else if(b.dataset.adhan){adhanPlay()}
  else if(b.dataset.adhanstop){adhanStop();return}
- else if(b.dataset.wx){delete W.mode;wsave()}
+ else if(b.dataset.wx){delete W.mode;delete W.days;wsave()}
  else if(b.dataset.p){const t=P[b.dataset.pd]||(P[b.dataset.pd]={});if(t[b.dataset.p])delete t[b.dataset.p];else t[b.dataset.p]=true;psave()}
  else if(b.dataset.c){st.checks[b.dataset.c]=!st.checks[b.dataset.c];save()}
  else if(b.dataset.o!==undefined){st.offset=+b.dataset.o;save()}
