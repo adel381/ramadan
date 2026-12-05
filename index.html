@@ -131,7 +131,6 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .khp{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:66px;padding:0 10px;border-radius:22px;background:#fff;color:var(--mgreen);font-weight:700;font-size:15px;text-decoration:none;border:2px solid #a9e6cf}
 .mslrow #mpos{margin:0;white-space:nowrap;font-size:13px;color:#d8f1e7}
 .mrow2{display:flex;justify-content:space-around;align-items:center;margin-top:6px;direction:rtl}
-.khc2{width:52px;height:52px;min-width:52px;background:#fff;color:var(--mgreen);border:3px solid #a9e6cf;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--mgreen2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .rb:active{filter:brightness(1.25)}
 .mreader.night{--mbg:#12181a;--mink:#ece6d2;--mgreen:#0a3a30;--mgreen2:#14604e}
@@ -205,8 +204,13 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .khm{display:flex;align-items:center;gap:14px;margin:10px 0}
 .khm .col{flex:1;min-width:0}
 .badge{display:inline-block;padding:2px 12px;border-radius:14px;background:#f7f2ef;border:1px solid var(--kc,var(--teal));color:var(--deep);font-weight:700;font-size:14px}
+.penc{float:left;background:none;border:0;color:var(--teal);font-size:20px;padding:2px 8px;min-height:36px}
+.pbends{display:flex;justify-content:space-between;font-size:12px;color:var(--deep);margin:2px 0 6px}
 .khbig{display:block;width:100%;min-height:54px;margin:12px 0 4px;border:0;border-radius:12px;background:var(--kc,var(--teal));color:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
 .khbig[disabled]{background:var(--hair);color:var(--deep)}
+.khbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e5a47;color:#fff;border-radius:14px;padding:8px 12px;margin:6px 0 14px}
+.khbar b{font-size:19px}
+.khplus2{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#0e5a47;font-size:30px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700}
 .khplus{width:44px;min-height:44px;border-radius:50%;font-size:26px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
 .aref{color:var(--deep);text-decoration:underline;text-underline-offset:4px}
 .kcs h3{margin:18px 0 6px;font-size:16px;color:var(--deep)}
@@ -405,20 +409,20 @@ function khatmaCard(){
 function khSheetHTML(){
  if(!window.QURAN){loadQuran();return `<p class="small">بيحمّل النص أول مرة…</p>`}
  const items=Array.isArray(W.items)?W.items:[],act=khActive();
- let h=`<div class="khh"><h2 style="margin:0">الختمات</h2><a class="btn khplus" href="#/khatma/new" aria-label="إنشاء ختمة">+</a></div>`;
+ let h=`<div class="khbar"><a class="khplus2" href="#/khatma/new" aria-label="إنشاء ختمة جديدة">+</a><b>الختمات</b></div>`;
  if(!items.length)return h+`<p class="small">مفيش ختمات لسه.</p><p><a class="btn" href="#/khatma/new">إنشاء ختمة</a></p>`;
  return h+items.map(c=>{
   const p=khPlanOf(c),isA=act&&c.id===act.id;
-  const head=`<div class="khh"><b>${esc(p.name)}</b><span class="small">بدأت ${esc(dateAr(p.start))}</span></div><p class="small">نطاق الختمة: ${ayRange(c.from,c.to)} · ${n(p.days)} يوم</p>`;
+  const head=`<div class="khh"><b>${esc(p.name)}</b><button type="button" class="penc" data-m="khren" data-id="${esc(c.id)}" aria-label="تعديل الاسم">✎</button><span class="small">بدأت ${esc(dateAr(p.start))}</span></div><p class="small">نطاق الختمة: ${ayRange(c.from,c.to)} · ${n(p.days)} يوم</p>`;
   const tools=`<p class="small"><button type="button" class="btn" data-m="khren" data-id="${esc(c.id)}">تعديل الاسم</button> <button type="button" class="btn" data-m="khdel" data-id="${esc(c.id)}">حذف</button></p>`;
   if(!isA)return `<div class="khc mini" style="--kc:${p.color}">${head}<p class="small">${n(p.pct)}٪ من الختمة</p><p><button type="button" class="btn" data-m="khact" data-id="${esc(c.id)}">اجعلها الختمة الحالية</button></p>${tools}</div>`;
   const cl=ayLoc(p.cur);
   return `<div class="khc" style="--kc:${p.color}">${head}
   <div class="khm"><div class="ring" style="--p:${p.ring}"><i>${n(p.ring)}٪</i></div><div class="col"><b>الالتزام</b><p class="small">اللي اتقرا من ورد النهارده</p></div></div>
   <p><b>الورد الحالي ${n(p.d)}</b> من ${n(p.ns)} · أنت عند ${ayRef(cl,`<span class="badge">${esc(ayNm(cl.s))} ${n(cl.a)}</span>`)}</p>
-  <div class="pbar"><i style="width:${p.pct}%"></i></div><p class="small">${n(p.pct)}٪ من الختمة · آيات تمت: ${n(p.pos)} من ${n(p.tot)}</p>
+  <div class="pbar"><i style="width:${p.pct}%"></i></div><div class="pbends"><span>${ayRef(ayLoc(p.from))}</span><span>${ayRef(ayLoc(p.to))}</span></div><p class="small">${n(p.pct)}٪ من الختمة · آيات تمت: ${n(p.pos)} من ${n(p.tot)}</p>
   <p class="range">ورد النهارده: ${ayRange(p.from,p.to)}</p>${p.isDay?'':'<p class="small">النهارده مش من أيام القراءة اللي اخترتها.</p>'}
-  <button type="button" class="khbig" data-m="khdone" data-id="${esc(c.id)}"${p.done?' disabled':''}>${p.done?'أتممت ورد النهارده':'أتممت الورد'}</button>
+  <button type="button" class="khbig" data-m="khdone" data-id="${esc(c.id)}"${p.done?' disabled':''}>${p.done?'✓ أتممت ورد النهارده':'✓ أتممت الورد'}</button>
   <p class="small"><button type="button" class="btn" data-m="khopen" data-id="${esc(c.id)}">افتح الورد في المصحف</button></p>${tools}</div>`;
  }).join('');
 }
@@ -914,7 +918,7 @@ function quranReader(sn,ay){
   <div class="mrow2">
    <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
    <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
-   <a class="rb khc2" href="${khActive()?'#/khatma':'#/khatma/new'}" aria-label="الختمة: افتح الختمات أو ابدأ ختمة"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+   <a class="rb" href="${khActive()?'#/khatma':'#/khatma/new'}" aria-label="الختمات">${MI(MIC.kh)}</a>
    <button type="button" class="rb" data-m="pnx" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
    <button type="button" class="rb" data-m="pp" aria-label="الصفحة التالية">${MI(MIC.cl)}</button>
    <button type="button" class="rb" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
