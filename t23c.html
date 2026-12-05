@@ -148,7 +148,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mush .ay.playing{background:#e6f3ee;box-shadow:inset 0 0 0 2px #9cccbc}
 
 .ring{flex:none;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--kc,var(--teal)) calc(var(--p)*1%),var(--hair) 0);display:flex;align-items:center;justify-content:center}
-.ring i{font-style:normal;width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:17px}
+.ring i{font-style:normal;width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:17px;white-space:nowrap;font-size:16px}
 .khc{border:1px solid var(--hair);border-right:6px solid var(--kc,var(--teal));border-radius:14px;background:#fff;padding:14px;margin:12px 0}
 .khc.mini{padding:10px 14px}
 .khh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -697,6 +697,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(/^k(start|new|cancel|open|done)$/.test(m))mpKh(m,b);
  else if(m==='bmgo')mpGoBm();
  else if(m==='tj'){TJ.on=!TJ.on;b.textContent=TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد';if(TJ.on)loadTajweed(mpMS.s);else mpPlain()}
+ else if(/^kh(act|done|open|ren|del)$/.test(m)){khDo(m,b);return}
 });
 // ===== بحث، ختمة، صوت، فهرس =====
 const mpNorm=s=>String(s).replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u200c\u200d]/g,'').replace(/[\u0671\u0622\u0623\u0625]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
