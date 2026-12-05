@@ -2,7 +2,7 @@ const CACHE='ramadan-prep-v27a';
 const AUC='ramadan-audio-v1';
 const TJC='ramadan-tajweed-v1';
 const QFC='ramadan-qcf-v1';
-const ADC='ramadan-adhkar-v1';
+const ADC='ramadan-adhkar-v2';
 const DATA=['./quran.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(QFC).then(c=>c.addAll(DATA.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==TJC&&k!==AUC&&k!==QFC&&k!==ADC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
