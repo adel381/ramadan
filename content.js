@@ -124,7 +124,8 @@ window.CONTENT = {
   ],
 
   // الأقسام الخمسة. كل قسم: id و title، وفضل (fadl)، وتذكيرات تدور يوميًا (reminders).
-  // قسم الدروس فيه links: أضف { "title": "عنوان الدرس", "url": "https://..." }
+  // قسم الدروس: lessons = [{ "title": "...", "text": "النص الكامل", "audio": "https://...", "link": "https://..." }]
+  // المكتوب هو الأساس: title ونص يتقرا جوّه التطبيق. الصوت واللينك اختياريين.
   sections: [
     {
       "id": "fasting",
@@ -283,8 +284,8 @@ window.CONTENT = {
     "journalPrompt": "أنهي درس أخدته النهارده؟ واكتب ملخصه.",
       "title": "الدروس",
       "fadl": [],
-      "links": [],
-      "intro": "لسه مفيش دروس هنا. ابعت الدرس ورابطه عشان يتضاف.",
+      "lessons": [],
+      "intro": "لسه مفيش دروس هنا. ابعت الدرس ورابطه — صوتي أو مكتوب أو لينك — عشان يتضاف.",
       "reminders": [
         {
           "kind": "تذكير",
@@ -485,3 +486,17 @@ window.CONTENT.sections.splice(2, 0, {
     }
   ]
 });
+
+// دمج فضل العلم جوّه الدروس: قسم واحد بدل قسمين
+(function () {
+  var S = window.CONTENT.sections;
+  var ki = S.findIndex(function (s) { return s.id === 'knowledge'; });
+  var li = S.findIndex(function (s) { return s.id === 'lessons'; });
+  if (ki > -1 && li > -1) {
+    var k = S[ki], l = S[li];
+    l.fadl = (l.fadl || []).concat(k.fadl || []);
+    l.reminders = (l.reminders || []).concat(k.reminders || []);
+    l.journalPrompt = 'اكتب ملخص درس النهارده بكلامك، أي درس: فقه، حديث، سيرة، تفسير، أي حاجة.';
+    S.splice(ki, 1);
+  }
+})();
