@@ -905,7 +905,7 @@ function mpGlyphHTML(p,fam,fs,lh){
   hdr[li]={s:sg.s,zeros:z};
  }
  const aySeq=[];for(const sg of segs)for(let a=sg.a1;a<=sg.a2;a++)aySeq.push([sg.s,a]);
- let ai=0,wi=0,need=(aySeq.length?mpAyahInfo(aySeq[0][0],aySeq[0][1]).n:1);
+ let ai=0;
  let html='';
  for(let li=0;li<15;li++){
   const toks=G.lines[li]||[];
@@ -917,7 +917,7 @@ function mpGlyphHTML(p,fam,fs,lh){
    }
    continue;
   }
-  html+='<div class="gl" style="height:'+lh+'px;font-size:'+fs+'px;line-height:'+lh+'px;font-family:'+fam+',serif">'+toks.map(t=>{if(t[0]==='~')return '<span class="gmed">'+esc(t.slice(1))+'</span>';const cu=aySeq[ai]||aySeq[aySeq.length-1]||[1,1];const o='<span class="gw" data-s="'+cu[0]+'" data-a="'+cu[1]+'">'+esc(t)+'</span>';wi++;if(wi>=need){ai++;wi=0;if(aySeq[ai])need=mpAyahInfo(aySeq[ai][0],aySeq[ai][1]).n}return o}).join(' ')+'</div>';
+  html+='<div class="gl" style="height:'+lh+'px;font-size:'+fs+'px;line-height:'+lh+'px;font-family:'+fam+',serif">'+toks.map(t=>{if(t[0]==='~'){ai++;return '<span class="gmed">'+esc(t.slice(1))+'</span>'}const cu=aySeq[Math.min(ai,aySeq.length-1)]||[1,1];return '<span class="gw" data-s="'+cu[0]+'" data-a="'+cu[1]+'">'+esc(t)+'</span>'}).join(' ')+'</div>';
  }
  return html;
 }
