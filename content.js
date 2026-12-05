@@ -20,6 +20,7 @@
 //   hadith       أحاديث مختارة
 //   videos       روابط فيديوهات (title و url)
 //   sections     أقسام الصيام والصلاة والصدقة والدروس وفضل العلم (فضل وتذكيرات وروابط الدروس)
+//   ATHKAR       تصنيفات الأذكار: كل تصنيف فيه items، وكل ذكر { text, source, count, id }
 window.CONTENT = {
   startDate: { year: 2027, month: 2, day: 8 },
 
@@ -533,3 +534,12 @@ window.CONTENT.sections.push({
   (C.lastTen || []).forEach(function (v) { addTo(f, v); });
   (C.hadith || []).forEach(function (h) { if (!has(f.fadl, h.text)) addTo(ch, h); });
 })();
+
+// قسم الأذكار: التصنيفات. كل تصنيف فيه items، وكل ذكر: { "id": "...", "text": "...", "source": "...", "count": "٣" }
+// سيب items فاضية لحد ما النصوص تيجي. ما تتكتبش أي نصوص أذكار من عند حد.
+window.ATHKAR = {
+  categories: [
+    { "id": "nabi",  "title": "أذكار النبي", "items": [] },
+    { "id": "salah", "title": "الصلاة على النبي", "items": [] }
+  ]
+};
