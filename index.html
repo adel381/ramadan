@@ -940,6 +940,11 @@ function mpPageOfAyah(s,a){
  while(lo<=hi){const m=(lo+hi)>>1;if(P[m].g2<g)lo=m+1;else if(P[m].g1>g)hi=m-1;else{k=m;break}}
  return k;
 }
+function mpPageSurah(k){
+ const P=mpPages();if(!P||!P.length)return 1;
+ if(!mpPageSurah.c||mpPageSurah.c.length!==P.length){const c=new Array(P.length);let s=1;for(let i=0;i<P.length;i++){while(s<114&&mpPageOfAyah(s+1,1)<=i)s++;c[i]=s}mpPageSurah.c=c}
+ return mpPageSurah.c[k]||1;
+}
 const mpAyS=(s,a,txt,c)=>`<span class="ay" data-s="${s}" data-a="${a}" id="a${s}_${a}">${c?c:esc(txt||'')}<span class="an">${n(a)}</span></span>`;
 
 const MPF={};
@@ -983,7 +988,7 @@ function mpFill(k){
  const col={};
  if(TJ.on)for(const sg of mpSegs(p)){if(TJ.data[sg.s])col[sg.s]=TJ.data[sg.s]}
  const l=ayLoc(p.g1);
- el.innerHTML=`<div class="mh"><span>${esc(ayNm(l.s))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(l.s,l.a))}</span></div><div class="mbody mush${gfam?' gpage':''}" style="font-size:${gfam?gfs:useFs}px;line-height:${gfam?glh:useLh}px">${gfam?mpGlyphHTML(p,gfam,gfs,glh):mpBodyHTML(p,col)}</div><div class="mfoot"><span class="cart">${n(p.num)}</span></div>`;
+ el.innerHTML=`<div class="mh"><span>${esc(ayNm(mpPageSurah(k)))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(l.s,l.a))}</span></div><div class="mbody mush${gfam?' gpage':''}" style="font-size:${gfam?gfs:useFs}px;line-height:${gfam?glh:useLh}px">${gfam?mpGlyphHTML(p,gfam,gfs,glh):mpBodyHTML(p,col)}</div><div class="mfoot"><span class="cart">${n(p.num)}</span></div>`;
  el.dataset.f='1';
  try{(window.__mpDbg=window.__mpDbg||[]).push({k:k,num:p.num,need:need,brs:el.querySelectorAll('br').length,txt:(el.querySelector('.mbody')?el.querySelector('.mbody').textContent.slice(0,12):'')})}catch(e){}
 }
@@ -1043,7 +1048,7 @@ function mpFill(k){
  const col={};
  if(TJ.on)for(const sg of mpSegs(p)){if(TJ.data[sg.s])col[sg.s]=TJ.data[sg.s]}
  const l=ayLoc(p.g1);
- el.innerHTML=`<div class="mh"><span>${esc(ayNm(l.s))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(l.s,l.a))}</span></div><div class="mbody mush${gfam?' gpage':''}" style="font-size:${gfam?gfs:useFs}px;line-height:${gfam?glh:useLh}px">${gfam?mpGlyphHTML(p,gfam,gfs,glh):mpBodyHTML(p,col)}</div><div class="mfoot"><span class="cart">${n(p.num)}</span></div>`;
+ el.innerHTML=`<div class="mh"><span>${esc(ayNm(mpPageSurah(k)))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(l.s,l.a))}</span></div><div class="mbody mush${gfam?' gpage':''}" style="font-size:${gfam?gfs:useFs}px;line-height:${gfam?glh:useLh}px">${gfam?mpGlyphHTML(p,gfam,gfs,glh):mpBodyHTML(p,col)}</div><div class="mfoot"><span class="cart">${n(p.num)}</span></div>`;
  el.dataset.f='1';
  try{(window.__mpDbg=window.__mpDbg||[]).push({k:k,num:p.num,need:need,brs:el.querySelectorAll('br').length,txt:(el.querySelector('.mbody')?el.querySelector('.mbody').textContent.slice(0,12):'')})}catch(e){}
 }
@@ -1086,7 +1091,7 @@ function mpMarkNotes(){
 function mpRefresh(){
  const sl=document.getElementById('mslide');if(sl){sl.max=Math.max(1,mpMS.pages.length);sl.value=Math.min(mpMS.cur+1,Math.max(1,mpMS.pages.length))}
  const pos=document.getElementById('mpos');
- if(pos){const cp=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)]||{};pos.textContent=(cp.num?'صفحة '+n(cp.num)+' من '+n(604)+' · ':'صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' · ')+ayNm(mpMS.s)}
+ if(pos){const cp=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)]||{};pos.textContent=(cp.num?'صفحة '+n(cp.num)+' من '+n(604)+' · ':'صفحة '+n(Math.min(mpMS.cur+1,mpMS.pages.length))+' من '+n(mpMS.pages.length)+' · ')+ayNm(mpPageSurah(Math.min(mpMS.cur,Math.max(0,mpMS.pages.length-1))))}
  const bb=document.getElementById('mbmgo');
  if(bb){bb.hidden=!BM;bb.textContent='علامتي';bb.title=mpBmLabel()}
  const gr=document.getElementById('mpgrid');if(gr&&gr.dataset.n!==String(mpMS.pages.length)){gr.dataset.n=String(mpMS.pages.length);gr.innerHTML=mpMS.pages.map((p,k)=>`<button type="button" class="btn" data-m="gopage" data-k="${k}">${n(k+1)}</button>`).join('')}
