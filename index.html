@@ -97,6 +97,9 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .thbtn{min-height:48px;padding:10px 18px;border:1px solid var(--teal);background:var(--bg);color:var(--deep);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .thcount{min-width:2.5em;text-align:center;font-size:22px;font-weight:700;color:var(--teal)}
 .thr{min-height:40px;padding:6px 12px;border:1px solid var(--hair);background:none;border-radius:8px;font:inherit;cursor:pointer}
+.thfadl{margin-top:10px;border-top:1px solid var(--hair);padding-top:8px}
+.thfadl summary{cursor:pointer;font-weight:700;color:var(--teal);padding:6px 0}
+.thfadlbody p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -402,7 +405,7 @@ const LICON={
 };
 const LIC={audio:'صوتي',video:'فيديو',written:'مكتوب',link:'لينك'};
 const LESSONS=()=>{const s=SEC.find(x=>x.id==='lessons');return s&&Array.isArray(s.lessons)?s.lessons:[]};
-const DEFAULT_ATHKAR={categories:[{id:'nabi',title:'أذكار النبي',items:[]},{id:'salah',title:'الصلاة على النبي',items:[]}]};
+const DEFAULT_ATHKAR={categories:[{id:'sabah',title:'أذكار الصباح',items:[]},{id:'masa',title:'أذكار المساء',items:[]},{id:'ba3d-salah',title:'الأذكار بعد السلام من الصلاة',items:[]},{id:'nawm',title:'أذكار النوم',items:[]},{id:'istiqaz',title:'أذكار الاستيقاظ من النوم',items:[]},{id:'thawb',title:'دعاء لبس الثوب',items:[]},{id:'thawb-jadid',title:'دعاء لبس الثوب الجديد',items:[]},{id:'li-man-labis',title:'الدعاء لمن لبس ثوبًا جديدًا',items:[]},{id:'wad3-thawb',title:'ما يقول إذا وضع ثوبه',items:[]}]};
 const ATHKAR=()=>{const a=window.ATHKAR;return a&&Array.isArray(a.categories)&&a.categories.length?a:DEFAULT_ATHKAR};
 let TCUR='';
 let TH={};try{TH=JSON.parse(localStorage.getItem('ramadan.athkar.v1'))||{}}catch(e){TH={}}
@@ -411,11 +414,16 @@ const thKey=(c,it,i)=>c.id+'/'+((it&&it.id)||i);
 const thAdd=k=>{if(!k)return;TH[k]=(TH[k]||0)+1;thsave()};
 const thReset=k=>{if(!k)return;delete TH[k];thsave()};
 function athkarHTML(){
- const cats=ATHKAR().categories,cur=cats.find(c=>c.id===TCUR)||cats[0];if(!cur)return '';
- const chips=cats.map(c=>`<button type="button" class="btn" data-tc="${esc(c.id)}" aria-pressed="${c.id===cur.id}">${esc(c.title)}</button>`).join('');
+ const cats=ATHKAR().categories;
+ const rows=cats.map(c=>{const c0=Array.isArray(c.items)?c.items.length:0;return `<a class="lrow" href="#/a/${esc(c.id)}"><span class="lic">${ICONS.athkar}</span><b>${esc(c.title)}</b><span class="small">${c0?n(c0)+' ذكر':'لسه فاضي'}</span></a>`}).join('');
+ return `<h2>التصنيفات</h2><p class="small">اختار التصنيف عشان تفتح أذكاره. كل ذكر في كارت لوحده، وتحته عدّاد بتضغط عليه وانت بتعد.</p>${rows}`;
+}
+function athkarCat(id){
+ const cats=ATHKAR().categories,cur=cats.find(c=>c.id===id);
+ if(!cur)return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>الأذكار</h1><p class="small">التصنيف ده مش موجود.</p>`;
  const items=Array.isArray(cur.items)?cur.items:[];
- const body=items.length?items.map((it,i)=>{const k=thKey(cur,it,i),v=TH[k]||0;return `<div class="thcard" data-th="${esc(k)}"><p class="thtext">${esc(it.text||'')}</p>${it.count?`<p class="small">التكرار: ${esc(String(it.count))}</p>`:''}${it.source?`<p class="small">${esc(it.source)}</p>`:''}<div class="throw"><button type="button" class="thbtn" data-thb="${esc(k)}">اضغط للعدّ</button><span class="thcount">${n(v)}</span><button type="button" class="thr" data-thr="${esc(k)}">تصفير</button></div></div>`}).join(''):`<p class="small">التصنيف ده لسه فاضي، والأذكار هتتحط فيه أول ما النصوص تيجي.</p>`;
- return `<h2>التصنيفات</h2><p class="small">اختار التصنيف، وكل ذكر في كارت لوحده. اضغط على الكارت أو على زر العدّ عشان تعدّ، والعدّ بيتحفظ على جهازك.</p><div class="row">${chips}</div><h2>${esc(cur.title)}</h2>${body}`;
+ const body=items.length?items.map((it,i)=>{const k=thKey(cur,it,i),v=TH[k]||0;return `<div class="thcard" data-th="${esc(k)}"><p class="thtext">${esc(it.text||'')}</p>${it.count?`<p class="small">التكرار: ${esc(String(it.count))}</p>`:''}${it.source?`<p class="small">${esc(it.source)}</p>`:''}<div class="throw"><button type="button" class="thbtn" data-thb="${esc(k)}">اضغط للعدّ</button><span class="thcount">${n(v)}</span><button type="button" class="thr" data-thr="${esc(k)}">تصفير</button></div>${it.fadl&&it.fadl.text?`<details class="thfadl"><summary>فضل الذكر</summary><div class="thfadlbody"><p>${esc(it.fadl.text)}</p>${it.fadl.source?`<p class="small">${esc(it.fadl.source)}</p>`:''}</div></details>`:''}</div>`}).join(''):`<p class="small">التصنيف ده لسه فاضي، والأذكار هتتحط فيه أول ما النصوص تيجي.</p>`;
+ return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>${esc(cur.title)}</h1>${body}`;
 }
 const okSrc=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^[\w][\w.\/-]*$/.test(u));
 const isExt=u=>/^https:\/\//.test(u);
@@ -483,6 +491,8 @@ function render(keep){
  if(qm){document.getElementById('app').innerHTML=quranReader(+qm[1],qm[2]?+qm[2]:0);window.scrollTo(0,ky);if(qm[2]){setTimeout(function(){var el=document.getElementById('a'+(+qm[2]));if(el)el.scrollIntoView({block:'center'})},80)}return}
  const lm=location.hash.match(/^#\/l\/(\d+)/);
  if(lm){document.getElementById('app').innerHTML=lessonPage(+lm[1]);window.scrollTo(0,ky);return}
+ const am=location.hash.match(/^#\/a\/([\w-]+)/);
+ if(am){document.getElementById('app').innerHTML=athkarCat(am[1]);window.scrollTo(0,ky);return}
  const hm=location.hash.match(/^#\/s\/(\w+)(?:\/(\d{4}-\d{2}-\d{2}))?/);
  const idx=hm?SEC.findIndex(x=>x.id===hm[1]):-1;
  if(idx>=0){document.getElementById('app').innerHTML=secPage(SEC[idx],idx,hm[2]);window.scrollTo(0,ky);return}
@@ -544,7 +554,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.d){open=+b.dataset.d}
  render(true);
 });
-document.getElementById('app').addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('[data-th]');if(!c)return;thAdd(c.dataset.th);render(true)});
+document.getElementById('app').addEventListener('click',e=>{if(e.target.closest('button,summary,details,a'))return;const c=e.target.closest('[data-th]');if(!c)return;thAdd(c.dataset.th);render(true)});
 let jt=null,jpend=null;
 const jflush=()=>{if(!jpend)return;const t=jpend;jpend=null;clearTimeout(jt);J[t.id]=J[t.id]||{};if(t.v.trim())J[t.id][t.k]=t.v;else delete J[t.id][t.k];jsave();const e=document.getElementById('jstat');if(e)e.textContent=jerr?'تعذّر الحفظ على هذا المتصفح':'تم الحفظ على جهازك'};
 document.getElementById('app').addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
