@@ -100,6 +100,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .thfadl{margin-top:10px;border-top:1px solid var(--hair);padding-top:8px}
 .thfadl summary{cursor:pointer;font-weight:700;color:var(--teal);padding:6px 0}
 .thfadlbody p{margin:6px 0}
+.inst{padding-right:22px;line-height:2.1;margin:6px 0}
 </style>
 </head>
 <body>
@@ -123,6 +124,7 @@ const ICONS={
  lessons:SVG('<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>'),
  knowledge:SVG('<path d="M12 3.5a5.5 5.5 0 0 1 3.2 10c-.5.4-.8 1-.8 1.6v.4h-4.8v-.4c0-.6-.3-1.2-.8-1.6A5.5 5.5 0 0 1 12 3.5z"/><path d="M10 18.5h4"/>'),
  quran:SVG('<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18"/><path d="M12 8.5l1 2 2.2.3-1.6 1.6.4 2.1-2-1-2 1 .4-2.1-1.6-1.6 2.2-.3z"/>'),
+ install:SVG('<path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>'),
  athkar:SVG('<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h3"/><path d="M8 16.5h3"/>')
 };
 const cairoKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -357,7 +359,7 @@ function paintTajweed(sn){
  const t=window.QURAN.t[sn-1]||[];
  el.querySelectorAll('.ay').forEach((sp,i)=>{
   if(!d[i])return;
-  sp.innerHTML=tjColour(t[i],d[i])+`<span class="an">۝${n(i+1)}</span>`;
+  sp.innerHTML=tjColour(t[i],d[i])+`<span class="an">${n(i+1)}</span>`;
  });
  const s=document.getElementById('tjstat');if(s)s.textContent='';
 }
@@ -377,7 +379,7 @@ function quranReader(sn,ay){
  const Q=window.QURAN;
  if(!(sn>=1&&sn<=114))return `<p><a class="back" href="#/s/quran">← الرجوع</a></p><p>السورة مش موجودة.</p>`;
  const t=Q.t[sn-1]||[],bas=(sn!==1&&sn!==9)?`<p class="basm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`:'';
- const body=t.map((a,i)=>`<span class="ay" data-s="${sn}" data-a="${i+1}" id="a${i+1}">${esc(a)}<span class="an">۝${n(i+1)}</span></span>`).join(' ');
+ const body=t.map((a,i)=>`<span class="ay" data-s="${sn}" data-a="${i+1}" id="a${i+1}">${esc(a)}<span class="an">${n(i+1)}</span></span>`).join(' ');
  setTimeout(()=>{
   const el=document.getElementById('a'+ay);
   if(el&&ay>1)el.scrollIntoView({block:'center'});
@@ -404,6 +406,20 @@ const LICON={
  link:SVG('<path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/>')
 };
 const LIC={audio:'صوتي',video:'فيديو',written:'مكتوب',link:'لينك'};
+const INST=Object.assign({apk:'app/RamadanPrep-1.2f.apk'},window.INSTALL||{});
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/.test(navigator.userAgent);
+const isStandalone=()=>{try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}};
+const canInstallHere=()=>(isIOS||isAnd)&&location.protocol!=='file:'&&!isStandalone();
+let deferredPWA=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPWA=e;if(location.hash==='#/install')render(true)});
+const instSeen=()=>{try{return localStorage.getItem('ramadan.installseen.v1')==='1'}catch(e){return true}};
+function installPage(){
+ const ios=`<div class="note"><h2>على الآيفون</h2><ol class="inst"><li>افتح الرابط في Safari.</li><li>دوس على زر المشاركة (المربع اللي فيه سهم لفوق).</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>دوس «إضافة»، وافتح التطبيق من الأيقونة.</li></ol></div>`;
+ const and=`<div class="note"><h2>على أندرويد</h2><p><a class="btn" href="${esc(INST.apk)}" download>تحميل التطبيق (ملف APK)</a></p><p class="small">بعد التحميل افتح الملف وثبّته. ممكن أندرويد يطلب منك تسمح بالتثبيت من المتصفح.</p>${deferredPWA?`<p><button type="button" class="btn" data-instpwa="1">تثبيت من المتصفح</button></p>`:`<p class="small">أو من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>`}</div>`;
+ const warn=`<div class="note"><b>مهم</b><p>أذان الصلاة والموبايل مقفول بيشتغل على أندرويد بس، من تطبيق الـ APK. على الآيفون التطبيق بيفتح ويشتغل، لكن مفيش أذان والموبايل مقفول.</p></div>`;
+ return `<h1>تثبيت التطبيق</h1><p>رفيق رمضان بيتثبّت على الموبايل ويشتغل بدون نت بعد أول فتحة.</p>${isIOS?ios+warn+and:and+warn+ios}<p class="row"><button type="button" class="btn" data-instskip="1">كمّل في المتصفح</button></p>`;
+}
 const LESSONS=()=>{const s=SEC.find(x=>x.id==='lessons');return s&&Array.isArray(s.lessons)?s.lessons:[]};
 const DEFAULT_ATHKAR={categories:[{id:'sabah',title:'أذكار الصباح',items:[]},{id:'masa',title:'أذكار المساء',items:[]},{id:'ba3d-salah',title:'الأذكار بعد السلام من الصلاة',items:[]},{id:'nawm',title:'أذكار النوم',items:[]},{id:'istiqaz',title:'أذكار الاستيقاظ من النوم',items:[]},{id:'thawb',title:'دعاء لبس الثوب',items:[]},{id:'thawb-jadid',title:'دعاء لبس الثوب الجديد',items:[]},{id:'li-man-labis',title:'الدعاء لمن لبس ثوبًا جديدًا',items:[]},{id:'wad3-thawb',title:'ما يقول إذا وضع ثوبه',items:[]}]};
 const ATHKAR=()=>{const a=window.ATHKAR;return a&&Array.isArray(a.categories)&&a.categories.length?a:DEFAULT_ATHKAR};
@@ -489,6 +505,7 @@ function render(keep){
  const ky=keep?window.scrollY:0;
  const qm=location.hash.match(/^#\/q\/(\d+)(?:\/(\d+))?/);
  if(qm){document.getElementById('app').innerHTML=quranReader(+qm[1],qm[2]?+qm[2]:0);window.scrollTo(0,ky);if(qm[2]){setTimeout(function(){var el=document.getElementById('a'+(+qm[2]));if(el)el.scrollIntoView({block:'center'})},80)}return}
+ if(location.hash==='#/install'){document.getElementById('app').innerHTML=installPage();window.scrollTo(0,ky);return}
  const lm=location.hash.match(/^#\/l\/(\d+)/);
  if(lm){document.getElementById('app').innerHTML=lessonPage(+lm[1]);window.scrollTo(0,ky);return}
  const am=location.hash.match(/^#\/a\/([\w-]+)/);
@@ -507,7 +524,7 @@ function render(keep){
  const total=Array.from({length:30},(_,i)=>i+1).reduce((a,d)=>a+['q','f','s','d','c'].filter(k=>k!=='c'&&st.checks[`d${d}${k}`]).length,0);
  const fact=over?'انتهى الشهر':started?`اليوم ${n(dayNum)} من رمضان`:diff===1?'باقي يوم واحد':`باقي ${n(diff)} يوم`;
  if(location.hash!=='#/plan'){
-  const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})));
+  const tl=[{href:'#/plan',ic:ICONS.plan,t:'خطة اليوم'}].concat(SEC.map(sc=>({href:'#/s/'+esc(sc.id),ic:ICONS[sc.id]||'•',t:esc(sc.title)})),canInstallHere()?[{href:'#/install',ic:ICONS.install,t:'تثبيت التطبيق'}]:[]);
   const hh=`<h1>الاستعداد لرمضان ${n(1448)}</h1>${niyyahHTML()}${khatmaCard()}<div class="tiles">${tl.map(x=>`<a class="tile" href="${x.href}"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.t}</span></a>`).join('')}</div>`;
   document.getElementById('app').innerHTML=hh;window.scrollTo(0,ky);return;
  }
@@ -545,6 +562,8 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.adhan){adhanPlay()}
  else if(b.dataset.adhanstop){adhanStop();return}
  else if(b.dataset.wx){delete W.mode;delete W.days;wsave()}
+ else if(b.dataset.instskip){try{localStorage.setItem('ramadan.installseen.v1','1')}catch(e){}location.hash='#/';return}
+ else if(b.dataset.instpwa){if(deferredPWA){deferredPWA.prompt();deferredPWA=null}}
  else if(b.dataset.tc){TCUR=b.dataset.tc}
  else if(b.dataset.thb){thAdd(b.dataset.thb)}
  else if(b.dataset.thr){thReset(b.dataset.thr)}
@@ -564,6 +583,7 @@ window.addEventListener('pagehide',jflush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)jflush()});
 window.addEventListener('hashchange',()=>{jflush();render()});
 setInterval(ptTick,1000);
+if(canInstallHere()&&!instSeen()&&!location.hash){try{localStorage.setItem('ramadan.installseen.v1','1')}catch(e){}location.hash='#/install'}
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
