@@ -286,7 +286,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 </head>
 <body>
 <main id="app"></main>
-<script src="content.js?v=27b"></script>
+<script src="content.js?v=27c"></script>
 <script>
 const C=window.CONTENT||{};
 const nf=new Intl.NumberFormat('ar-EG',{useGrouping:false});
@@ -1771,13 +1771,28 @@ const thAdd=k=>{if(!k)return;TH[k]=(TH[k]||0)+1;thsave()};
 const thReset=k=>{if(!k)return;delete TH[k];thsave()};
 function athkarHTML(){
  const cats=ATHKAR().categories;
- const rows=cats.map(c=>{const c0=Array.isArray(c.items)?c.items.length:0;return `<a class="lrow" href="#/a/${esc(c.id)}"><span class="lic">${ICONS.athkar}</span><b>${esc(c.title)}</b><span class="small">${c0?n(c0)+' ذكر':'لسه فاضي'}</span></a>`}).join('');
+ const rows=cats.map(c=>{const c0=(Array.isArray(c.items)&&c.items.length)?c.items.length:(c.count||0);return `<a class="lrow" href="#/a/${esc(c.id)}"><span class="lic">${ICONS.athkar}</span><b>${esc(c.title)}</b><span class="small">${c0?n(c0)+' ذكر':'لسه فاضي'}</span></a>`}).join('');
  return `<h2>التصنيفات</h2><p class="small">اختار التصنيف عشان تفتح أذكاره. كل ذكر في كارت لوحده، وتحته عدّاد بتضغط عليه وانت بتعد.</p>${rows}`;
+}
+const CATS={},CATLOAD={};
+async function loadCat(id){
+ if(CATS[id]||CATLOAD[id])return CATS[id]||null;
+ const cat=ATHKAR().categories.find(c=>c.id===id);if(!cat||!cat.file)return null;
+ CATLOAD[id]=1;
+ try{const ls=localStorage.getItem('ramadan.cat.'+id+'.v1');
+  if(ls){CATS[id]=JSON.parse(ls)||[]}
+  else{const r=await fetch(cat.file);if(!r.ok)throw new Error('http '+r.status);const j=await r.json();CATS[id]=Array.isArray(j.items)?j.items:[];try{localStorage.setItem('ramadan.cat.'+id+'.v1',JSON.stringify(CATS[id]))}catch(e){}}
+ }catch(e){CATLOAD[id]=0;const s=document.getElementById('catstat');if(s)s.textContent='مش قادر أجيب الأذكار دلوقتي. محتاج نت أول مرة بس.';return null}
+ CATLOAD[id]=0;
+ if(location.hash==='#/a/'+id)render(true);
+ return CATS[id];
 }
 function athkarCat(id){
  const cats=ATHKAR().categories,cur=cats.find(c=>c.id===id);
  if(!cur)return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>الأذكار</h1><p class="small">التصنيف ده مش موجود.</p>`;
- const items=Array.isArray(cur.items)?cur.items:[];
+ let items=(Array.isArray(cur.items)&&cur.items.length)?cur.items:CATS[cur.id];
+ if(!items&&cur.file){if(!CATLOAD[cur.id])loadCat(cur.id);return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>${esc(cur.title)}</h1><p class="small" id="catstat">بيجيب الأذكار…</p>`}
+ items=items||[];
  const body=items.length?items.map((it,i)=>{const k=thKey(cur,it,i),v=TH[k]||0;return `<div class="thcard" data-th="${esc(k)}"><p class="thtext">${esc(it.text||'')}</p>${it.count?`<p><span class="thbadge">${esc(String(it.count))}</span></p>`:''}${it.source?`<p class="small">${esc(it.source)}</p>`:''}<div class="throw"><button type="button" class="thbtn" data-thb="${esc(k)}">اضغط للعدّ</button><span class="thcount">${n(v)}</span><button type="button" class="thr" data-thr="${esc(k)}">تصفير</button></div>${it.fadl&&it.fadl.text?`<details class="thfadl"><summary>فضل الذكر</summary><div class="thfadlbody"><p>${esc(it.fadl.text)}</p>${it.fadl.source?`<p class="small">${esc(it.fadl.source)}</p>`:''}</div></details>`:''}</div>`}).join(''):`<p class="small">التصنيف ده لسه فاضي، والأذكار هتتحط فيه أول ما النصوص تيجي.</p>`;
  return `<p><a class="back" href="#/s/athkar">← الأذكار</a></p><h1>${esc(cur.title)}</h1>${body}`;
 }
