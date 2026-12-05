@@ -529,11 +529,12 @@ async function citySearch(){
   CRES=(j.features||[]).map(f=>{const p=f.properties||{},g=(f.geometry||{}).coordinates||[];
    return {n:p.name||'',st:p.state||'',cc:(p.countrycode||'').toUpperCase(),la:+g[1],lo:+g[0]}}).filter(c=>c.n&&isFinite(c.la)&&isFinite(c.lo));
   CRES.sort((a,b)=>(a.cc==='EG'?0:1)-(b.cc==='EG'?0:1));
+  CRES.forEach(c=>{if(c.cc==='EG'){const m=CITIES.find(x=>Math.abs(x.la-c.la)<0.06&&Math.abs(x.lo-c.lo)<0.06);if(m){c.n=m.n;c.st=''}}});
  }catch(e){CRES=[]}
  if(box)box.innerHTML=CRES.length?CRES.map((c,i)=>`<button type="button" class="btn" data-citysel="${i}">${esc(c.n)}${c.st?' · '+esc(c.st):''}${c.cc?' · '+esc(c.cc):''}</button>`).join(''):'<p class="small">مفيش نتائج. جرّب اسم تاني أو اكتبه بالإنجليزي.</p>';
 }
 async function pickCity(c){
- SETT.city={n:c.n+(c.st?'، '+c.st:'')+(c.cc&&c.cc!=='EG'?'، '+c.cc:''),la:c.la,lo:c.lo,cc:c.cc,tz:DEF_TZ};
+ SETT.city={n:c.n+((c.st&&c.st!==c.n)?'، '+c.st:'')+((c.cc&&c.cc!=='EG')?'، '+c.cc:''),la:c.la,lo:c.lo,cc:c.cc,tz:DEF_TZ};
  delete SETT.loc;ssave();TFAIL=false;PTS={d:null,t:null,stale:null};
  if(location.hash==='#/settings')render(true);
  try{
