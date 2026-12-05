@@ -628,7 +628,7 @@ function mpBuild(sn,ay){
  const t=window.QURAN.t[sn-1]||[];
  pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+mpEnd(sn);
  let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
- mpGo(k);mpRefresh();
+ mpGo(k);mpRefresh();try{mpSync()}catch(e){}
  if(TJ.on)loadTajweed(sn);
 }
 function mpGo(k){
