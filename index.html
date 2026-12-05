@@ -420,7 +420,7 @@ function khSheetHTML(){
   return `<div class="khc" style="--kc:${p.color}">${head}
   <div class="khm"><div class="ring" style="--p:${p.ring}"><i>${n(p.ring)}٪</i></div><div class="col"><b>الالتزام</b><p class="small">اللي اتقرا من ورد النهارده</p></div></div>
   <p><b>الورد الحالي ${n(p.d)}</b> من ${n(p.ns)} · أنت عند ${ayRef(cl,`<span class="badge">${esc(ayNm(cl.s))} ${n(cl.a)}</span>`)}</p>
-  <div class="pbar"><i style="width:${p.pct}%"></i></div><div class="pbends"><span>${ayRef(ayLoc(p.from))}</span><span>${ayRef(ayLoc(p.to))}</span></div><p class="small">${n(p.pct)}٪ من الختمة · آيات تمت: ${n(p.pos)} من ${n(p.tot)}</p>
+  <div class="pbar"><i style="width:${p.pct}%"></i></div><div class="pbends"><span>${esc(ayNm(ayLoc(p.from).s))} ${n(ayLoc(p.from).a)}</span><span>${esc(ayNm(ayLoc(p.to).s))} ${n(ayLoc(p.to).a)}</span></div><p class="small">${n(p.pct)}٪ من الختمة · آيات تمت: ${n(p.pos)} من ${n(p.tot)}</p>
   <p class="range">ورد النهارده: ${ayRange(p.from,p.to)}</p>${p.isDay?'':'<p class="small">النهارده مش من أيام القراءة اللي اخترتها.</p>'}
   <button type="button" class="khbig" data-m="khdone" data-id="${esc(c.id)}"${p.done?' disabled':''}>${p.done?'✓ أتممت ورد النهارده':'✓ أتممت الورد'}</button>
   <p class="small"><button type="button" class="btn" data-m="khopen" data-id="${esc(c.id)}">افتح الورد في المصحف</button></p>${tools}</div>`;
