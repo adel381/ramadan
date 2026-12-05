@@ -667,6 +667,19 @@ function mpPageHTML(sn,p,k,t){
 function mpEnd(sn){
  return `<section class="mpage mend"><div class="mendb"><p><b>انتهت سورة ${esc(ayNm(sn))}</b></p>${sn<114?`<a class="btn" href="#/q/${sn+1}">السورة التالية: ${esc(ayNm(sn+1))}</a>`:''}${sn>1?`<a class="btn" href="#/q/${sn-1}">السورة السابقة: ${esc(ayNm(sn-1))}</a>`:''}</div></section>`;
 }
+function mpNextPage(sn){
+ const pr=document.getElementById('mprobe');if(!pr||!window.QURAN||sn>=114)return '';
+ const pw=pr.clientWidth,ph=pr.clientHeight;if(!(pw>60&&ph>60))return '';
+ const keep=mpMS.s,keepPages=mpMS.pages;
+ let html='';
+ try{
+  const nxt=mpPaginate(sn+1,pw,ph,mpMS.fs);
+  const t=window.QURAN.t[sn]||[];
+  if(nxt&&nxt.length)html=mpPageHTML(sn+1,nxt[0],0,t).replace('<section class="mpage"','<section class="mpage" data-nx="1"');
+ }catch(e){html=''}
+ mpMS.s=keep;mpMS.pages=keepPages;
+ return html;
+}
 function mpBuild(sn,ay){
  const pager=document.getElementById('mpager');if(!pager||!window.QURAN||mpMS.s!==sn)return;
  pager.innerHTML='<section class="mpage"><div class="mh"><span>&nbsp;</span></div><div class="mbody mush" id="mprobe"></div><div class="mfoot"></div></section>';
@@ -675,7 +688,7 @@ function mpBuild(sn,ay){
  const pages=mpPaginate(sn,pw,ph,mpMS.fs);
  mpMS.pages=pages;
  const t=window.QURAN.t[sn-1]||[];
- pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+mpEnd(sn);
+ pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+(sn<114?mpNextPage(sn):'');
  let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
  mpGo(k);mpRefresh();try{mpSync()}catch(e){}
  if(TJ.on)loadTajweed(sn);
@@ -688,6 +701,8 @@ function mpGo(k){
 function mpSync(){
  const pager=document.getElementById('mpager');if(!pager||!mpMS.pages.length)return;
  const k=Math.min(Math.max(Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth),0),mpMS.pages.length-1);
+ const el=pager.children[k];
+ if(el&&el.dataset&&el.dataset.nx){location.hash='#/q/'+(mpMS.s+1)+'/1';return}
  mpMS.cur=k;LP={s:mpMS.s,a:mpMS.pages[k].a};lsset(LPK,LP);mpRefresh();
 }
 function mpPageOf(a){return mpMS.pages.findIndex(p=>a>=p.a&&a<=p.b)}
@@ -739,6 +754,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='gopage'){mpClosePanels();mpGo(+b.dataset.k)}
  else if(m==='tab'){document.querySelectorAll('#mlist [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));document.querySelectorAll('#mlist .mtabbody').forEach(x=>{x.hidden=x.dataset.tb!==b.dataset.t})}
  else if(m==='pp'){mpGo(Math.min(mpMS.cur+1,mpMS.pages.length))}
+ else if(m==='pnx'){if(mpMS.cur<=0&&mpMS.s>1){const pv=window.QURAN.t[mpMS.s-2].length;location.hash='#/q/'+(mpMS.s-1)+'/'+pv}else mpGo(Math.max(mpMS.cur-1,0))}
  else if(m==='pn'){mpGo(Math.max(mpMS.cur-1,0))}
  else if(m==='aud'){const p=document.getElementById('maudp');if(p)p.hidden=!p.hidden}
  else if(m==='play')mpAudToggle();
@@ -881,7 +897,7 @@ function quranReader(sn,ay){
    <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
    <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
    <button type="button" class="rb" data-m="openp" aria-label="صفحات المصحف">${MI(MIC.book)}</button>
-   <button type="button" class="rb" data-m="pn" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
+   <button type="button" class="rb" data-m="pnx" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
    <button type="button" class="rb" data-m="pp" aria-label="الصفحة التالية">${MI(MIC.cl)}</button>
    <button type="button" class="rb" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
   </div>
