@@ -131,6 +131,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .khp{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:66px;padding:0 10px;border-radius:22px;background:#fff;color:var(--mgreen);font-weight:700;font-size:15px;text-decoration:none;border:2px solid #a9e6cf}
 .mslrow #mpos{margin:0;white-space:nowrap;font-size:13px;color:#d8f1e7}
 .mrow2{display:flex;justify-content:space-around;align-items:center;margin-top:6px;direction:rtl}
+.khc2{width:52px;height:52px;min-width:52px;background:#fff;color:var(--mgreen);border:3px solid #a9e6cf;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--mgreen2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .rb:active{filter:brightness(1.25)}
 .mreader.night{--mbg:#12181a;--mink:#ece6d2;--mgreen:#0a3a30;--mgreen2:#14604e}
@@ -909,11 +910,11 @@ function quranReader(sn,ay){
  <div class="mpager" id="mpager" dir="rtl"></div>
  <div class="mbar2">
   <div class="mnote"><div id="tjbox"></div><p class="small" id="tjstat"></p></div>
-  <div class="mslrow"><a class="khp" href="${khActive()?'#/khatma':'#/khatma/new'}">الختمة</a><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
+  <div class="mslrow"><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
   <div class="mrow2">
    <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
    <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
-   <button type="button" class="rb" data-m="openp" aria-label="صفحات المصحف">${MI(MIC.book)}</button>
+   <a class="rb khc2" href="${khActive()?'#/khatma':'#/khatma/new'}" aria-label="الختمة: افتح الختمات أو ابدأ ختمة"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
    <button type="button" class="rb" data-m="pnx" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
    <button type="button" class="rb" data-m="pp" aria-label="الصفحة التالية">${MI(MIC.cl)}</button>
    <button type="button" class="rb" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
