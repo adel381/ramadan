@@ -816,9 +816,13 @@ function mpBuild(sn,ay){
  if(!P||!P.length){setTimeout(()=>mpBuild(sn,ay),150);return}
  mpMS.pages=P;
  const k=mpPageOfAyah(sn,ay);
+ const sig=Math.round(pager.clientWidth)+'x'+Math.round(pager.clientHeight)+'|'+mpMS.fs+'|'+(TJ.on?1:0);
  if(pager.dataset.built!=='1'||pager.children.length!==P.length){
   pager.innerHTML=P.map((p,i)=>`<section class="mpage" data-pg="${i}"></section>`).join('');
-  pager.dataset.built='1';
+  pager.dataset.built='1';pager.dataset.sig=sig;
+ } else if(pager.dataset.sig!==sig){
+  for(const el of pager.children){el.dataset.f='';el.innerHTML=''}
+  pager.dataset.sig=sig;
  }
  mpMS.cur=k;mpMS.hs=ayLoc(P[k].g1).s;
  mpWindow(k);mpGo(k);mpRefresh();try{mpSync()}catch(e){}
@@ -845,38 +849,6 @@ function mpFill(k){
 function mpWindow(k){
  const P=mpMS.pages;if(!P||!P.length)return;
  for(let i=k-1;i<=k+2;i++){if(i>=0&&i<P.length)mpFill(i)}
-}
-function mpBuild(sn,ay){
- const pager=document.getElementById('mpager');if(!pager||!window.QURAN||mpMS.s!==sn)return;
- pager.innerHTML='<section class="mpage"><div class="mh"><span>&nbsp;</span></div><div class="mbody mush" id="mprobe"></div><div class="mfoot"></div></section>';
- const pr=document.getElementById('mprobe'),pw=pr.clientWidth,ph=pr.clientHeight;
- if(!(pw>60&&ph>60)){setTimeout(()=>mpBuild(sn,ay),120);return}
- const hk='H'+sn+'|'+pw+'x'+ph+'|'+mpMS.fs+'|'+((TJ.on&&TJ.data[sn])?1:0);
- let hit=MPC[hk];
- if(!hit){
-  const pages=mpPaginate(sn,pw,ph,mpMS.fs);
-  const t=window.QURAN.t[sn-1]||[];
-  const d=(TJ.on&&TJ.data[sn])?t.map((x,i)=>TJ.data[sn][i]?tjColour(x,TJ.data[sn][i]):null):null;
-  const parts=pages.map((p,k)=>mpPageHTML(sn,p,k,t,d).replace(/^<section[^>]*>/,'').replace(/<\/section>$/,''));
-  const nx=(sn<114?mpNextPage(sn):'');
-  hit=MPC[hk]={pages:pages,parts:parts,nx:nx};
- }
- mpMS.pages=hit.pages;mpMS.parts=hit.parts;mpMS.nx=hit.nx;
- pager.innerHTML=hit.parts.map((h,k)=>`<section class="mpage" data-pg="${k}"></section>`).join('')+hit.nx;
- let k=0;if(ay>1){k=hit.pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
- mpWindow(k);
- mpGo(k);mpRefresh();try{mpSync()}catch(e){}
- if(TJ.on){if(!TJ.data[sn])loadTajweed(sn);if(sn<114&&!TJ.data[sn+1]&&pager.querySelector('.mpage[data-nx]'))loadTajweed(sn+1)}
-}
-function mpFill(k){
- const pager=document.getElementById('mpager');if(!pager)return;
- const el=pager.children[k];if(!el||el.dataset.f==='1')return;
- const h=mpMS.parts&&mpMS.parts[k];if(!h)return;
- el.innerHTML=h;el.dataset.f='1';
-}
-function mpWindow(k){
- const n=mpMS.pages.length;
- for(let i=k-1;i<=k+2;i++){if(i>=0&&i<n)mpFill(i)}
 }
 function mpGo(k){
  const pager=document.getElementById('mpager');if(!pager)return;
