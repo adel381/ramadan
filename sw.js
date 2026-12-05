@@ -1,4 +1,4 @@
-const CACHE='ramadan-prep-v24x';
+const CACHE='ramadan-prep-v24y';
 const AUC='ramadan-audio-v1';
 const TJC='ramadan-tajweed-v1';
 const FILES=['./','./index.html','./content.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./quran-font.woff2','./adhan-makkah.mp3'];
