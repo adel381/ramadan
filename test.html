@@ -637,15 +637,10 @@ async function loadTajweed(sn){
  paintTajweed(sn);
 }
 function paintTajweed(sn){
- const el=document.getElementById('mpager')||document.getElementById('mush'),d=TJ.data[sn];
- if(!el||!d)return;
- const t=window.QURAN.t[sn-1]||[];
- el.querySelectorAll('.ay').forEach(sp=>{
-  if((+sp.dataset.s)!==sn)return;
-  const i=(+sp.dataset.a)-1;
-  if(!d[i]||!t[i])return;
-  sp.innerHTML=tjColour(t[i],d[i])+`<span class="an">${n(i+1)}</span>`;
- });
+ const pager=document.getElementById('mpager'),d=TJ.data[sn];
+ if(!pager||!d)return;
+ for(const el of pager.children){el.dataset.f='';el.innerHTML=''}
+ if(mpMS.pages&&mpMS.pages.length)mpWindow(mpMS.cur);
  const s=document.getElementById('tjstat');if(s)s.textContent='';
 }
 function tjLegend(){
