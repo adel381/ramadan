@@ -884,6 +884,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='austop'){mpAudStop();auSheetRefresh()}
  else if(m==='auprev'){mpAudSkip(-1);setTimeout(auSheetRefresh,80)}
  else if(m==='aunext'){mpAudSkip(1);setTimeout(auSheetRefresh,80)}
+ else if(m==='aurec'){if(b.dataset.id!==RECID){mpAudStop();recSet(b.dataset.id);auSheetRefresh()}}
  else if(m==='aurep'){MPA.rep=+b.dataset.v;MPA.rc=0;auSaveRep();auSheetRefresh()}
  else if(m==='auloop'){MPA.loop=!MPA.loop;auSaveRep();auSheetRefresh()}
  else if(m==='audsize'){const s=mpMS.s;audSetProg('بيحسب الحجم',0,1);audHead(s).then(b2=>{AUD[s]=Object.assign({},AUD[s],{bytes:b2});audSave();auSheetRefresh()}).catch(()=>auSt('تعذّر حساب الحجم. جرّب تاني.',1))}
@@ -962,7 +963,15 @@ function mpKh(m,b){
  mpKhFill();
 }
 // الصوت: المنشاوي مجوّد ٦٤ كيلوبت من everyayah (ملفات آية-آية).
-window.RECITER={name:'المنشاوي (مجوّد)',url:'https://everyayah.com/data/Minshawy_Mujawwad_64kbps/{s3}{a3}.mp3'};
+const RECS=[
+ {id:'minshawy',name:'المنشاوي (مجوّد)',url:'https://everyayah.com/data/Minshawy_Mujawwad_64kbps/{s3}{a3}.mp3'},
+ {id:'husary',name:'الحصري (مرتل)',url:'https://everyayah.com/data/Husary_64kbps/{s3}{a3}.mp3'}
+];
+const RECRK='ramadan.reciter.v1';
+let RECID='minshawy';try{const v=localStorage.getItem(RECRK);if(v&&RECS.some(r=>r.id===v))RECID=v}catch(e){}
+const recSet=id=>{if(!RECS.some(r=>r.id===id))return;RECID=id;window.RECITER=RECS.find(r=>r.id===id);try{localStorage.setItem(RECRK,id)}catch(e){}};
+window.RECITER=RECS.find(r=>r.id===RECID);
+const audKey=s=>RECID+':'+s;
 const MPA={au:null,on:false,q:[],i:0,tm:null,rep:0,rc:0,loop:false};
 const AURK='ramadan.audiorep.v1';
 try{const v=JSON.parse(localStorage.getItem(AURK)||'{}');if(typeof v.rep==='number')MPA.rep=v.rep;if(typeof v.loop==='boolean')MPA.loop=v.loop}catch(e){}
@@ -986,7 +995,7 @@ function audSetProg(txt,a,b){
 async function audDownload(s){
  const n0=window.QURAN.t[s-1].length,c=caches.open?await caches.open(AUC):null;
  if(!c){auSt('المتصفح ده مش بيدعم حفظ الصوت.',1);return}
- AUD[s]={state:'dl',got:0,total:AUD[s]&&AUD[s].bytes?AUD[s].bytes:0};audSave();
+ AUD[audKey(s)]={state:'dl',got:0,total:AUD[audKey(s)]&&AUD[audKey(s)].bytes?AUD[audKey(s)].bytes:0};audSave();
  const idx=[];for(let a=1;a<=n0;a++)idx.push(a);
  let got=0;
  await pool(idx,async a=>{
@@ -996,16 +1005,16 @@ async function audDownload(s){
    if(!hit){const r=await fetch(u);if(r&&r.ok)await c.put(u,r.clone());got+=(+r.headers.get('content-length'))||0}
    else got+=(+hit.headers.get('content-length'))||0;
   }catch(e){}
-  AUD[s]={state:'dl',got:got,total:AUD[s].total||0};audSave();
+  AUD[audKey(s)]={state:'dl',got:got,total:AUD[audKey(s)].total||0};audSave();
   audSetProg('بيحمّل سورة '+ayNm(s),idx.indexOf(a)+1,n0);
  },4);
- AUD[s]={state:'done',got:got,total:got};audSave();
+ AUD[audKey(s)]={state:'done',got:got,total:got};audSave();
  auSheetRefresh();
 }
 async function audDelete(s){
  const c=await caches.open(AUC);const n0=window.QURAN.t[s-1].length;
  for(let a=1;a<=n0;a++){try{await c.delete(mpAudUrl(s,a))}catch(e){}}
- delete AUD[s];audSave();auSheetRefresh();
+ delete AUD[audKey(s)];audSave();auSheetRefresh();
 }
 async function audHas(s){
  try{const c=await caches.open(AUC);const hit=await c.match(mpAudUrl(s,1));return !!hit}catch(e){return false}
@@ -1014,14 +1023,16 @@ const auMB=b=>b>=1048576?(Math.round(b/104857.6)/10)+' ميجا':Math.round(b/10
 function auSt(txt,bad){const e=document.getElementById('austat');if(e){e.textContent=txt;e.className='small'+(bad?' bad':'')}}
 function auSheetHTML(){
  const s=mpMS.s||1,tl=window.QURAN?window.QURAN.t[s-1].length:0;
- const r=AUD[s]||{},cur=MPA.q.length?MPA.q[Math.min(MPA.i,MPA.q.length-1)]:null;
+ const r=AUD[audKey(s)]||{},cur=MPA.q.length?MPA.q[Math.min(MPA.i,MPA.q.length-1)]:null;
  let dl='';
  if(r.state==='done')dl=`<p class="small">محفوظة على جهازك · ${auMB(r.total||r.got||0)}</p><div class="audl"><button type="button" class="btn" data-m="audel">حذف التحميل</button></div>`;
  else if(r.state==='dl')dl=`<div id="audl"></div>`;
  else if(r.bytes)dl=`<p class="small">حجم سورة ${esc(ayNm(s))} كامل: ${auMB(r.bytes)} · ${n(tl)} آية</p><div class="audl"><button type="button" class="btn" data-m="audl">تحميل السورة</button><button type="button" class="btn" data-m="audsize">إعادة حساب الحجم</button></div>`;
  else dl=`<p class="small">بتنزّل صوت سورة ${esc(ayNm(s))} كله (${n(tl)} آية) وتسمعه من غير نت.</p><div class="audl"><button type="button" class="btn" data-m="audsize">احسب الحجم</button></div>`;
  const reps=[0,1,2,3,99].map(k=>`<button type="button" class="btn" data-m="aurep" data-v="${k}" aria-pressed="${MPA.rep===k}">${k===0?'بدون':k===99?'دائم':'×'+n(k+1)}</button>`).join('');
+ const recs=RECS.map(r=>`<button type="button" class="btn" data-m="aurec" data-id="${r.id}" aria-pressed="${RECID===r.id}">${esc(r.name)}</button>`).join('');
  return `<div class="khbar"><b>الصوت</b></div>
+ <div class="ayact">${recs}</div>
  <p><b>${esc(window.RECITER.name)}</b> · سورة ${esc(ayNm(s))}${cur?' · آية '+n(cur):''}</p>
  <p class="small" id="austat">${MPA.on?'بيقرا':(MPA.q.length?'واقف':'جاهز' )}</p>
  <div class="ayact"><button type="button" class="btn" data-m="auplay">${MPA.on?'إيقاف مؤقت':'تشغيل'}</button><button type="button" class="btn" data-m="austop">إيقاف</button><button type="button" class="btn" data-m="auprev">الآية السابقة</button><button type="button" class="btn" data-m="aunext">الآية التالية</button></div>
