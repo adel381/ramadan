@@ -773,14 +773,26 @@ function mpBuild(sn,ay){
   const pages=mpPaginate(sn,pw,ph,mpMS.fs);
   const t=window.QURAN.t[sn-1]||[];
   const d=(TJ.on&&TJ.data[sn])?TJ.data[sn]:null;
-  const html=pages.map((p,k)=>mpPageHTML(sn,p,k,t,d)).join('')+(sn<114?mpNextPage(sn):'');
-  hit=MPC[hk]={pages:pages,html:html};
+  const parts=pages.map((p,k)=>mpPageHTML(sn,p,k,t,d).replace(/^<section[^>]*>/,'').replace(/<\/section>$/,''));
+  const nx=(sn<114?mpNextPage(sn):'');
+  hit=MPC[hk]={pages:pages,parts:parts,nx:nx};
  }
- mpMS.pages=hit.pages;
- pager.innerHTML=hit.html;
- let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
+ mpMS.pages=hit.pages;mpMS.parts=hit.parts;mpMS.nx=hit.nx;
+ pager.innerHTML=hit.parts.map((h,k)=>`<section class="mpage" data-pg="${k}"></section>`).join('')+hit.nx;
+ let k=0;if(ay>1){k=hit.pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
+ mpWindow(k);
  mpGo(k);mpRefresh();try{mpSync()}catch(e){}
  if(TJ.on){if(!TJ.data[sn])loadTajweed(sn);if(sn<114&&!TJ.data[sn+1]&&pager.querySelector('.mpage[data-nx]'))loadTajweed(sn+1)}
+}
+function mpFill(k){
+ const pager=document.getElementById('mpager');if(!pager)return;
+ const el=pager.children[k];if(!el||el.dataset.f==='1')return;
+ const h=mpMS.parts&&mpMS.parts[k];if(!h)return;
+ el.innerHTML=h;el.dataset.f='1';
+}
+function mpWindow(k){
+ const n=mpMS.pages.length;
+ for(let i=k-1;i<=k+2;i++){if(i>=0&&i<n)mpFill(i)}
 }
 function mpGo(k){
  const pager=document.getElementById('mpager');if(!pager)return;
@@ -797,7 +809,7 @@ function mpSync(){
    mpMS.s=ns;mpMS.pages=[];mpBuild(ns,1)}
   return
  }
- mpMS.cur=k;LP={s:mpMS.s,a:mpMS.pages[k].a};lsset(LPK,LP);mpRefresh();
+ mpMS.cur=k;mpWindow(k);LP={s:mpMS.s,a:mpMS.pages[k].a};lsset(LPK,LP);mpRefresh();
 }
 function mpPageOf(a){return mpMS.pages.findIndex(p=>a>=p.a&&a<=p.b)}
 function mpBmLabel(){
