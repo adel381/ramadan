@@ -155,9 +155,9 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mpager{overscroll-behavior-x:contain}
 .mtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border-bottom:1px solid var(--hair);min-height:48px}
 .mtop .back{text-decoration:none}
-.mpager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;direction:rtl}
+.mpager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;direction:rtl}
 .mpager::-webkit-scrollbar{display:none}
-.mpage{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center}
+.mpage{flex:0 0 100%;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
 .mh{flex:none;height:30px;width:100%;max-width:600px;box-sizing:border-box;padding:6px 18px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--deep);font-weight:700}
 .mh .mbm{color:#b3261e;font-weight:700;font-size:12px}
 .mbody.mush{flex:1;min-height:0;width:100%;max-width:600px;box-sizing:border-box;padding:4px 18px;margin:0;overflow:hidden;text-align:justify}
@@ -620,6 +620,7 @@ async function loadTajweed(sn){
   const r=await fetch('https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number='+sn);
   const j=await r.json();
   TJ.data[sn]=j.verses.map(v=>v.text_uthmani_tajweed);
+  Object.keys(MPC).forEach(k=>{if(k.indexOf('H'+sn+'|')===0)delete MPC[k]});
  }catch(e){TJ.busy[sn]=0;const s=document.getElementById('tjstat');if(s)s.textContent='مش قادر أحمّل ألوان التجويد. محتاجة نت أول مرة بس.';return}
  TJ.busy[sn]=0;
  paintTajweed(sn);
@@ -670,13 +671,17 @@ const lsset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let BM=lsget(BMK),LP=lsget(LPK);
 const mfsGet=()=>{try{const v=+localStorage.getItem('ramadan.mfs.v1');return v>=20&&v<=36?v:25}catch(e){return 25}};
 const mpMS={s:0,pages:[],cur:0,fs:mfsGet(),rt:null,zt:null};
+const MPC={};
 const nightGet=()=>{try{return localStorage.getItem('ramadan.night.v1')==='1'}catch(e){return false}};
 function mpStart(){return BM?{s:BM.s,a:BM.a}:LP?{s:LP.s,a:LP.a}:{s:1,a:1}}
 function mpJuz(s,a){const js=(window.QURAN&&window.QURAN.j)||[];let r=1;for(const x of js){if(x[1]<s||(x[1]===s&&x[2]<=a))r=x[0];else break}return r}
-const mpAy=(t,i)=>`<span class="ay" data-s="${mpMS.s}" data-a="${i+1}" id="a${i+1}">${esc(t[i])}<span class="an">${n(i+1)}</span></span>`;
+const mpAy=(t,i,c)=>`<span class="ay" data-s="${mpMS.s}" data-a="${i+1}" id="a${i+1}">${c?c[i]:esc(t[i])}<span class="an">${n(i+1)}</span></span>`;
 function mpHead(sn){const bas=(sn!==1&&sn!==9)?`<p class="basm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`:'';return `<div class="shead"><span>سورة ${esc(ayNm(sn))}</span></div>${bas}`}
 function mpPaginate(sn,pw,ph,fs){
- const t=window.QURAN.t[sn-1]||[];mpMS.s=sn;
+ const ck='P'+sn+'|'+pw+'x'+ph+'|'+fs;
+ mpMS.s=sn;
+ if(MPC[ck])return MPC[ck];
+ const t=window.QURAN.t[sn-1]||[];
  const M=window.MADANI_PAGES||[],o=ayOff();
  if(M.length!==604||!o)return mpPaginateFit(sn,pw,ph,fs);
  const sStart=o[sn-1]+1,sEnd=o[sn];
@@ -732,11 +737,12 @@ function mpPaginateFit(sn,pw,ph,fs){
   pages.push({a:from+1,b:i,fs:cur});
  }
  document.body.removeChild(box);
+ MPC[ck]=pages;
  return pages;
 }
-function mpPageHTML(sn,p,k,t){
+function mpPageHTML(sn,p,k,t,d){
  let body=k===0?mpHead(sn):'';
- const parts=[];for(let i=p.a-1;i<p.b;i++)parts.push(mpAy(t,i));
+ const parts=[];for(let i=p.a-1;i<p.b;i++)parts.push(mpAy(t,i,d));
  body+=parts.join(' ');
  return `<section class="mpage" data-pg="${k}"><div class="mh"><span>${esc(ayNm(sn))}</span><span class="mbm" hidden>علامة القراءة هنا</span><span class="mkm" hidden></span><span>الجزء ${n(mpJuz(sn,p.a))}</span></div><div class="mbody mush${p.scroll?' mscroll':''}"${p.fs!==mpMS.fs?` style="font-size:${p.fs}px"`:''}>${body}</div><div class="mfoot"><span class="cart">${n(p.num||k+1)}</span></div></section>`;
 }
@@ -761,14 +767,20 @@ function mpBuild(sn,ay){
  pager.innerHTML='<section class="mpage"><div class="mh"><span>&nbsp;</span></div><div class="mbody mush" id="mprobe"></div><div class="mfoot"></div></section>';
  const pr=document.getElementById('mprobe'),pw=pr.clientWidth,ph=pr.clientHeight;
  if(!(pw>60&&ph>60)){setTimeout(()=>mpBuild(sn,ay),120);return}
- const pages=mpPaginate(sn,pw,ph,mpMS.fs);
- mpMS.pages=pages;
- const t=window.QURAN.t[sn-1]||[];
- pager.innerHTML=pages.map((p,k)=>mpPageHTML(sn,p,k,t)).join('')+(sn<114?mpNextPage(sn):'');
- pager.querySelectorAll('.mpage .mbody').forEach(b=>{if(b.scrollHeight>b.clientHeight+1)b.classList.add('mscroll')});
+ const hk='H'+sn+'|'+pw+'x'+ph+'|'+mpMS.fs+'|'+((TJ.on&&TJ.data[sn])?1:0);
+ let hit=MPC[hk];
+ if(!hit){
+  const pages=mpPaginate(sn,pw,ph,mpMS.fs);
+  const t=window.QURAN.t[sn-1]||[];
+  const d=(TJ.on&&TJ.data[sn])?TJ.data[sn]:null;
+  const html=pages.map((p,k)=>mpPageHTML(sn,p,k,t,d)).join('')+(sn<114?mpNextPage(sn):'');
+  hit=MPC[hk]={pages:pages,html:html};
+ }
+ mpMS.pages=hit.pages;
+ pager.innerHTML=hit.html;
  let k=0;if(ay>1){k=pages.findIndex(p=>ay>=p.a&&ay<=p.b);if(k<0)k=0}
  mpGo(k);mpRefresh();try{mpSync()}catch(e){}
- if(TJ.on){loadTajweed(sn);if(sn<114&&pager.querySelector('.mpage[data-nx]'))loadTajweed(sn+1)}
+ if(TJ.on){if(!TJ.data[sn])loadTajweed(sn);if(sn<114&&!TJ.data[sn+1]&&pager.querySelector('.mpage[data-nx]'))loadTajweed(sn+1)}
 }
 function mpGo(k){
  const pager=document.getElementById('mpager');if(!pager)return;
@@ -795,8 +807,10 @@ function mpBmLabel(){
  return 'سورة '+ayNm(BM.s)+' · آية '+n(BM.a)+pg;
 }
 function mpMarkNotes(){
- document.querySelectorAll('#mpager .ay').forEach(el=>{
-  if(NOTES[el.dataset.s+':'+el.dataset.a])el.classList.add('hasnote');else el.classList.remove('hasnote');
+ const pager=document.getElementById('mpager');if(!pager)return;
+ const el=pager.children[Math.min(mpMS.cur,mpMS.pages.length-1)];if(!el)return;
+ el.querySelectorAll('.ay').forEach(a=>{
+  if(NOTES[a.dataset.s+':'+a.dataset.a])a.classList.add('hasnote');else a.classList.remove('hasnote');
  });
 }
 function mpRefresh(){
@@ -854,7 +868,16 @@ function mpPlain(){
   }
  },{passive:true});
 })();
-document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='mpager')return;clearTimeout(mpMS.rt);mpMS.rt=setTimeout(mpSync,90)},true);
+function mpSettle(){
+ const p=document.getElementById('mpager');if(!p)return;
+ const cw=p.clientWidth;if(!cw)return;
+ const from=p.scrollLeft,idx=Math.round(Math.abs(from)/cw),target=-idx*cw;
+ if(Math.abs(from-target)<2)return;
+ const t0=performance.now(),dur=110;
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,2);p.scrollLeft=from+(target-from)*e;if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='mpager')return;clearTimeout(mpMS.rt);mpMS.rt=setTimeout(()=>{mpSettle();mpSync()},90)},true);
 window.addEventListener('resize',()=>{if(!document.getElementById('mpager'))return;clearTimeout(mpMS.zt);mpMS.zt=setTimeout(()=>{const pg=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)];mpBuild(mpMS.s,pg?pg.a:1)},350)});
 document.getElementById('app').addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');if(!b)return;
