@@ -269,6 +269,19 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .gl{display:block;white-space:nowrap;text-align:justify;text-align-last:justify;overflow:hidden}
 .gl .gw{display:inline-block}
 .gl .gmed{display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips .btn{margin:0}
+#cityq{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--hair);border-radius:10px;background:transparent;color:inherit}
+.warn{color:#b3261e;font-weight:600}
+.adj{font-style:normal;font-size:11px;margin-inline-start:3px;color:#b3261e}
+.night .adj{color:#ff9a8a}
+.adjline{color:#b3261e}
+.night .adjline{color:#ff9a8a}
+.adjval{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums}
+#gear{position:fixed;top:10px;left:10px;z-index:15;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid var(--hair);background:rgba(255,253,251,.94);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
+#gear:active{transform:scale(.95)}
+.night #gear{background:rgba(22,26,24,.94);color:#ece6d2;border-color:#2c3a34}
+.night .warn{color:#ff9a8a}
 </style>
 </head>
 <body>
@@ -312,43 +325,125 @@ const pring=(p,big)=>{const S=big?104:64,st=big?9:6,r=(S-st)/2,C=2*Math.PI*r,v=M
 const pcheck=(dk,k,l)=>`<button type="button" class="check" data-p="${esc(k)}" data-pd="${esc(dk)}" aria-pressed="${ptick(dk,k)}"><span class="box">${ptick(dk,k)?'✓':''}</span><span>${esc(l)}</span></button>`;
 // ===== مواقيت الصلاة والأذان =====
 const PNAMES=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
-let PTS={};try{PTS=JSON.parse(localStorage.getItem('ramadan.times.v1'))||{}}catch(e){PTS={}}
 const AD='٠١٢٣٤٥٦٧٨٩';
-function ptMin(s){const p=String(s||'').split(':').map(Number);return (p[0]||0)*60+(p[1]||0)}
+const CITIES=[
+ {id:'mansoura',n:'المنصورة',la:31.0409,lo:31.3785},
+ {id:'cairo',n:'القاهرة',la:30.0444,lo:31.2357},
+ {id:'giza',n:'الجيزة',la:30.0131,lo:31.2089},
+ {id:'alex',n:'الإسكندرية',la:31.2001,lo:29.9187},
+ {id:'tanta',n:'طنطا',la:30.7865,lo:31.0004},
+ {id:'zagazig',n:'الزقازيق',la:30.5877,lo:31.5020},
+ {id:'damietta',n:'دمياط',la:31.4165,lo:31.8133},
+ {id:'portsaid',n:'بورسعيد',la:31.2653,lo:32.3019},
+ {id:'ismailia',n:'الإسماعيلية',la:30.5965,lo:32.2715},
+ {id:'suez',n:'السويس',la:29.9668,lo:32.5498},
+ {id:'banha',n:'بنها',la:30.4596,lo:31.1837},
+ {id:'shibin',n:'شبين الكوم',la:30.5543,lo:31.0090},
+ {id:'kafrelsheikh',n:'كفر الشيخ',la:31.1100,lo:30.9400},
+ {id:'damanhour',n:'دمنهور',la:31.0341,lo:30.4682},
+ {id:'minya',n:'المنيا',la:28.1099,lo:30.7503},
+ {id:'asyut',n:'أسيوط',la:27.1809,lo:31.1837},
+ {id:'sohag',n:'سوهاج',la:26.5591,lo:31.6957},
+ {id:'qena',n:'قنا',la:26.1551,lo:32.7160},
+ {id:'benisuef',n:'بني سويف',la:29.0661,lo:31.0994},
+ {id:'fayoum',n:'الفيوم',la:29.3084,lo:30.8428},
+ {id:'luxor',n:'الأقصر',la:25.6872,lo:32.6396},
+ {id:'aswan',n:'أسوان',la:24.0889,lo:32.8998},
+ {id:'hurghada',n:'الغردقة',la:27.2579,lo:33.8116},
+ {id:'sharm',n:'شرم الشيخ',la:27.9158,lo:34.3300},
+ {id:'matrouh',n:'مرسى مطروح',la:31.3543,lo:27.2373},
+ {id:'kharga',n:'الخارجة',la:25.4390,lo:30.5586},
+ {id:'arish',n:'العريش',la:31.1316,lo:33.7984}
+];
+const METHODS=[
+ {id:5,n:'الهيئة المصرية العامة للمساحة'},
+ {id:4,n:'أم القرى، مكة'},
+ {id:3,n:'رابطة العالم الإسلامي'},
+ {id:2,n:'أمريكا الشمالية (ISNA)'},
+ {id:1,n:'كراتشي'},
+ {id:16,n:'دبي'}
+];
+const DEF_TZ='Africa/Cairo';
+const SETT=(()=>{try{return JSON.parse(localStorage.getItem('ramadan.settings.v1'))||{}}catch(e){return{}}})();
+const ssave=()=>{try{localStorage.setItem('ramadan.settings.v1',JSON.stringify(SETT))}catch(e){}};
+const devTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||DEF_TZ}catch(e){return DEF_TZ}};
+const tzOffMin=(tz)=>{try{const d=new Date();const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d);const o={};p.forEach(x=>o[x.type]=x.value);return Math.round((Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second)-d.getTime())/60000)}catch(e){return 0}};
+function zone(){if(SETT.loc)return devTz();const c=SETT.city;return (c&&c.tz)?c.tz:DEF_TZ}
+function tzLabel(){const z=zone();return z===DEF_TZ?'توقيت القاهرة':z}
+const devShift=()=>{const a=tzOffMin(devTz()),b=tzOffMin(zone());return (isFinite(a)&&isFinite(b))?a-b:0};
+function place(){
+ if(SETT.loc&&isFinite(SETT.loc.la)&&isFinite(SETT.loc.lo))return {la:+SETT.loc.la,lo:+SETT.loc.lo,name:SETT.loc.n||'موقعي الحالي',fallback:false};
+ if(SETT.city&&isFinite(SETT.city.la)&&isFinite(SETT.city.lo))return {la:+SETT.city.la,lo:+SETT.city.lo,name:SETT.city.n||'مدينتي',fallback:false};
+ const d=CITIES[0];
+ return {la:d.la,lo:d.lo,name:d.n,fallback:true};
+}
+const placeName=()=>{const p=place();return p.fallback?(p.name+' (افتراضي)'):p.name};
+const methodName=()=>{const m=METHODS.find(x=>x.id===(SETT.method||5));return m?m.n:METHODS[0].n};
+const adjOf=(k)=>Math.round(+(((SETT.adj||{})[k])||0))||0;
+const ptVal=(t,k)=>ptMin(t[k])+adjOf(k);
+const sgn=(v)=>(v>0?'+':(v<0?'−':''))+n(Math.abs(v));
+let TC={};try{TC=JSON.parse(localStorage.getItem('ramadan.times.v3'))||{}}catch(e){TC={}}
+let PTS={d:null,t:null,stale:null};
+let TLOAD=false,TFAIL=false;
+let CRES=[],VOICES=null;
+function ptMin(s){const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?((+m[1])*60+(+m[2])):0}
 function ptNow(){const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
-function hm(m){const h=Math.floor(m/60),mm=Math.round(m%60);return String(h).replace(/\d/g,c=>AD[c])+':'+String(mm<10?'0'+mm:mm).replace(/\d/g,c=>AD[c])}
+function hm(m){const h=Math.floor(m/60)%24,mm=Math.round(m%60);return String(h).replace(/\d/g,c=>AD[c])+':'+String(mm<10?'0'+mm:mm).replace(/\d/g,c=>AD[c])}
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const monthKey=()=>{const d=new Date();return d.getFullYear()+'|'+(d.getMonth()+1)};
+function cacheKey(){const p=place();return [p.la.toFixed(3),p.lo.toFixed(3),SETT.method||5,zone()].join('|')}
 function ptNext(){
  if(!PTS.t)return null;
- const c=ptNow();
- for(const p of PNAMES){const m=ptMin(PTS.t[p[0]]);if(m>c)return {ar:p[1],m,in:m-c}}
- return {ar:'الفجر',m:ptMin(PTS.t.Fajr),in:1440-c+ptMin(PTS.t.Fajr),tom:1};
+ const c=ptNow(),sh=devShift();
+ for(const p of PNAMES){const m=((ptVal(PTS.t,p[0])+sh)%1440+1440)%1440;if(m>c)return {ar:p[1],m,in:m-c}}
+ const f=((ptVal(PTS.t,'Fajr')+sh)%1440+1440)%1440;
+ return {ar:'الفجر',m:f,in:1440-c+f,tom:1};
 }
 function ptFmt(mins){const m=Math.max(0,Math.round(mins));const h=Math.floor(m/60),mm=m%60;return (h?n(h)+' س و':'')+n(mm)+' د'}
-async function loadTimes(){
- const t=cairoKey();
- if(PTS.d===t&&PTS.t)return;
+async function loadTimes(force){
+ const day=dayKey(),mk=monthKey(),ck=cacheKey();
+ if(!force&&TC.ck===ck&&TC.mk===mk&&TC.days&&TC.days[day]){PTS={d:day,t:TC.days[day],stale:null};TFAIL=false;TLOAD=false;return}
+ if(TLOAD)return;
+ TLOAD=true;TFAIL=false;
+ const p=place(),m=SETT.method||5,d=new Date(),z=zone();
  try{
-  const r=await fetch('https://api.aladhan.com/v1/timings?latitude=31.0409&longitude=31.3785&method=5&timezonestring=Africa%2FCairo');
-  const j=await r.json();
-  PTS={d:t,t:j.data.timings};
-  try{localStorage.setItem('ramadan.times.v1',JSON.stringify(PTS))}catch(e){}
-  render(true);
- }catch(e){const s=document.getElementById('ptstat');if(s)s.textContent='مش قادر أجيب المواقيت دلوقتي. محتاجة نت أول مرة في اليوم.'}
+  const u='https://api.aladhan.com/v1/calendar/'+d.getFullYear()+'/'+(d.getMonth()+1)+'?latitude='+p.la+'&longitude='+p.lo+'&method='+m+'&timezonestring='+encodeURIComponent(z);
+  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();const arr=j.data||[];if(!arr.length)throw new Error('empty');
+  const days={};
+  arr.forEach(x=>{const g=(x.date&&x.date.gregorian&&x.date.gregorian.date)||'';const q=String(g).split('-');if(q.length===3)days[q[2]+'-'+q[1]+'-'+q[0]]=x.timings});
+  if(!days[day])throw new Error('no day');
+  TC={ck:ck,mk:mk,days:days,at:Date.now()};
+  try{localStorage.setItem('ramadan.times.v3',JSON.stringify(TC))}catch(e){}
+  PTS={d:day,t:days[day],stale:null};
+  TLOAD=false;
+  if(location.hash.indexOf('#/s/prayer')===0)render(true);
+ }catch(e){
+  TLOAD=false;TFAIL=true;
+  let last=null;
+  if(TC.days&&TC.ck===ck){const ks=Object.keys(TC.days).sort();if(ks.length)last=ks[ks.length-1]}
+  PTS={d:null,t:null,stale:last};
+  if(location.hash.indexOf('#/s/prayer')===0)render(true);
+ }
 }
+function adhanSrc(){const v=(VOICES||[]).find(x=>x.id===(SETT.voice||'makkah'));return (v&&v.src)||SETT.voiceSrc||'adhan-haram-makkah.mp3'}
+function setAdhanSrc(){const a=document.getElementById('adhan');if(!a)return;const s=adhanSrc();if(a.getAttribute('src')!==s)a.setAttribute('src',s)}
 function adhanPlay(){
  const a=document.getElementById('adhan');if(!a)return;
- a.currentTime=0;
+ setAdhanSrc();
+ try{a.currentTime=0}catch(e){}
  const p=a.play();
  if(p&&p.catch)p.catch(()=>{const s=document.getElementById('ptstat');if(s)s.textContent='المتصفح منع التشغيل لوحده. اضغط "شغّل الأذان".'});
 }
-function adhanStop(){const a=document.getElementById('adhan');if(a){a.pause();a.currentTime=0}}
+function adhanStop(){const a=document.getElementById('adhan');if(a){a.pause();try{a.currentTime=0}catch(e){}}}
 function ptTick(){
  const el=document.getElementById('ptleft');
  if(el&&PTS.t){const nx=ptNext();if(nx)el.textContent='باقي '+ptFmt(nx.in)+' على أذان '+nx.ar}
- if(!PTS.t)return;
- const c=ptNow(),today=cairoKey();
+ if(!PTS.t||PTS.d!==dayKey())return;
+ if(SETT.adhanOff)return;
+ const c=ptNow(),sh=devShift(),today=PTS.d;
  for(const p of PNAMES){
-  const m=ptMin(PTS.t[p[0]]);
+  const m=((ptVal(PTS.t,p[0])+sh)%1440+1440)%1440;
   if(c>=m&&c<m+0.5){
    const k='ramadan.adhan.'+today+'.'+p[0];
    let done=false;try{done=localStorage.getItem(k)==='1'}catch(e){}
@@ -356,20 +451,112 @@ function ptTick(){
   }
  }
 }
+function adjLine(){const l=PNAMES.filter(p=>adjOf(p[0])).map(p=>p[1]+' '+sgn(adjOf(p[0]))+' د');return l.length?`<p class="small adjline">فيه تعديل يدوي على: ${esc(l.join('، '))}</p>`:''}
+function ptimesHTML(t){return `<div class="ptimes">${PNAMES.map(p=>{const a=adjOf(p[0]);return `<span class="ptime"><b>${p[1]}</b>${hm(ptVal(t,p[0]))}${a?`<i class="adj">${sgn(a)}</i>`:''}</span>`}).join('')}</div>`}
 function prayerTimesHTML(){
- if(!PTS.t)loadTimes();
- const nx=ptNext();
+ if(!PTS.t&&!TLOAD&&!TFAIL)loadTimes();
  let h=`<h2>مواقيت الصلاة</h2>`;
- if(!PTS.t)return h+`<p class="small" id="ptstat">بيجيب مواقيت النهارده…</p>`;
+ if(!PTS.t){
+  const st=PTS.stale&&TC.days&&TC.days[PTS.stale]?PTS.stale:null;
+  if(st){
+   return h+`<div class="pcard"><p class="small warn" id="ptstat">مفيش نت دلوقتي. دي آخر مواقيت محفوظة عندي، بتاعة <b>${esc(dateAr(st))}</b> — مش مواقيت النهارده، وممكن تكون مختلفة.</p>
+   ${ptimesHTML(TC.days[st])}
+   <p class="small" id="ptwhere">${esc(placeName())} · ${esc(methodName())} · ${esc(tzLabel())}</p>
+   <p class="small"><button type="button" class="btn" data-ptretry="1">حاول تاني</button> <a class="btn" href="#/settings">الإعدادات</a></p></div>`;
+  }
+  return h+`<div class="pcard"><p class="small" id="ptstat">${TFAIL?'مش قادر أجيب المواقيت. محتاج نت أول مرة في الشهر.':'بيجيب مواقيت النهارده…'}</p><p class="small"><button type="button" class="btn" data-ptretry="1">حاول تاني</button> <a class="btn" href="#/settings">الإعدادات</a></p></div>`;
+ }
+ const nx=ptNext(),sh=devShift();
  h+=`<div class="pcard"><div class="phead2"><b>${nx?('الصلاة الجاية: '+nx.ar):'مواقيت اليوم'}</b></div>
  <p class="range" id="ptleft">${nx?'باقي '+ptFmt(nx.in)+' على أذان '+nx.ar:''}</p>
- <div class="ptimes">${PNAMES.map(p=>`<span class="ptime"><b>${p[1]}</b>${hm(ptMin(PTS.t[p[0]]))}</span>`).join('')}</div>
- <p class="small">مواقيت المنصورة بطريقة الهيئة المصرية العامة للمساحة، ومحفوظة على جهازك لليوم كله.</p>
+ ${ptimesHTML(PTS.t)}
+ <p class="small" id="ptwhere">${esc(placeName())} · ${esc(methodName())} · ${esc(tzLabel())}${sh?' · ساعتك فرقها '+n(Math.abs(Math.round(sh/60)))+' ساعة':''}</p>
+ ${adjLine()}
  <p class="small">الأذان بيشتغل والتطبيق مفتوح بس. لو التطبيق مقفول مش هيقدر يصحّيك.</p>
- <p class="small"><button type="button" class="btn" data-adhan="1">شغّل الأذان</button> <button type="button" class="btn" data-adhanstop="1">إيقاف</button></p>
+ <p class="small"><button type="button" class="btn" data-adhan="1">شغّل الأذان</button> <button type="button" class="btn" data-adhanstop="1">إيقاف</button> <a class="btn" href="#/settings">الإعدادات</a></p>
  <p class="small" id="ptstat"></p></div>`;
  return h;
 }
+function adjStepper(p){const k=p[0],a=adjOf(k);return `<div class="srow" style="border:0;min-height:0;padding:4px 0"><span style="flex:1">${p[1]}</span><button type="button" class="btn" data-adj="${k}" data-adjv="-1" aria-label="ناقص دقيقة">−</button><b class="adjval">${sgn(a)}</b><button type="button" class="btn" data-adj="${k}" data-adjv="1" aria-label="زوّد دقيقة">+</button></div>`}
+function settingsHTML(){
+ const sh=devShift();
+ setTimeout(()=>{loadVoices()},0);
+ return `<p><a class="back" href="#/s/prayer">← الرجوع للصلاة</a></p><h1>إعدادات المواقيت والأذان</h1>
+ <h3>المدينة</h3>
+ <p class="small">المواقيت دلوقتي على: <b>${esc(placeName())}</b></p>
+ <p><button type="button" class="btn" data-loc="1">استخدم موقعي الحالي</button>${SETT.loc?' <button type="button" class="btn" data-loc="0">إلغاء الموقع</button>':''}</p>
+ <p class="small" id="geostat"></p>
+ <p class="small"><b>دوّر على أي مدينة في العالم</b></p>
+ <div class="srow" style="border:0;min-height:0;padding:0"><input id="cityq" type="search" inputmode="search" placeholder="اكتب اسم المدينة بالعربي أو الإنجليزي" autocomplete="off"><button type="button" class="btn" data-citysearch="1">دوّر</button></div>
+ <div class="chips" id="cityres"></div>
+ <p class="small">أو اختار من محافظات مصر:</p>
+ <div class="chips">${CITIES.map(c=>`<button type="button" class="btn" data-city="${c.id}" aria-pressed="${!!(SETT.city&&Math.abs(SETT.city.la-c.la)<0.02&&Math.abs(SETT.city.lo-c.lo)<0.02)}">${esc(c.n)}</button>`).join('')}</div>
+ <h3>طريقة الحساب</h3>
+ <div class="chips">${METHODS.map(x=>`<button type="button" class="btn" data-method="${x.id}" aria-pressed="${(SETT.method||5)===x.id}">${esc(x.n)}</button>`).join('')}</div>
+ <h3>تعديل دقايق كل صلاة</h3>
+ <p class="small">زوّد أو قلّل دقايق لكل صلاة لو مواقيت جامعك مختلفة، من −١٥ لـ +١٥ دقيقة. التعديل بيتحسب بعد الحساب وبيظهر في كارت المواقيت.</p>
+ ${PNAMES.map(p=>adjStepper(p)).join('')}
+ <h3>صوت الأذان</h3>
+ <div class="chips" id="voicebox">${voiceHTML()}</div>
+ <h3>الأذان التلقائي</h3>
+ <p><button type="button" class="btn" data-adhantog="1" aria-pressed="${!SETT.adhanOff}">${SETT.adhanOff?'الأذان التلقائي: مقفول':'الأذان التلقائي: شغّال'}</button></p>
+ <p class="small">لما يكون شغّال، الأذان بيشتغل لوحده وقت كل صلاة والتطبيق مفتوح.</p>
+ <p class="small">التوقيت: ${esc(tzLabel())}${sh?' · ساعتك فرقها '+n(Math.abs(Math.round(sh/60)))+' ساعة':''}</p>`;
+}
+function voiceHTML(){
+ const cur=SETT.voice||'makkah';
+ if(!VOICES)return '<p class="small">بيجيب الأصوات…</p>';
+ if(!VOICES.length)return '<p class="small">مفيش أصوات متاحة.</p>';
+ return VOICES.map(v=>`<button type="button" class="btn" data-voice="${esc(v.id)}" aria-pressed="${cur===v.id}">${esc(v.name)}</button>`).join('');
+}
+async function loadVoices(){
+ if(VOICES)return VOICES;
+ try{const r=await fetch('adhan-voices.json',{cache:'no-cache'});const j=await r.json();VOICES=Array.isArray(j.voices)?j.voices:[]}catch(e){VOICES=[]}
+ const box=document.getElementById('voicebox');
+ if(box)box.innerHTML=voiceHTML();
+ setAdhanSrc();
+ return VOICES;
+}
+async function citySearch(){
+ const inp=document.getElementById('cityq');
+ const q=(inp&&inp.value||'').trim();
+ const box=document.getElementById('cityres');
+ if(!q){if(box)box.innerHTML='';return}
+ if(box)box.innerHTML='<p class="small">بيدوّر…</p>';
+ try{
+  const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=8&layer=city');
+  const j=await r.json();
+  CRES=(j.features||[]).map(f=>{const p=f.properties||{},g=(f.geometry||{}).coordinates||[];
+   return {n:p.name||'',st:p.state||'',cc:(p.countrycode||'').toUpperCase(),la:+g[1],lo:+g[0]}}).filter(c=>c.n&&isFinite(c.la)&&isFinite(c.lo));
+  CRES.sort((a,b)=>(a.cc==='EG'?0:1)-(b.cc==='EG'?0:1));
+  CRES.forEach(c=>{if(c.cc==='EG'){const m=CITIES.find(x=>Math.abs(x.la-c.la)<0.06&&Math.abs(x.lo-c.lo)<0.06);if(m){c.n=m.n;c.st=''}}});
+ }catch(e){CRES=[]}
+ if(box)box.innerHTML=CRES.length?CRES.map((c,i)=>`<button type="button" class="btn" data-citysel="${i}">${esc(c.n)}${c.st?' · '+esc(c.st):''}${c.cc?' · '+esc(c.cc):''}</button>`).join(''):'<p class="small">مفيش نتائج. جرّب اسم تاني أو اكتبه بالإنجليزي.</p>';
+}
+async function pickCity(c){
+ SETT.city={n:c.n+((c.st&&c.st!==c.n)?'، '+c.st:'')+((c.cc&&c.cc!=='EG')?'، '+c.cc:''),la:c.la,lo:c.lo,cc:c.cc,tz:DEF_TZ};
+ delete SETT.loc;ssave();TFAIL=false;PTS={d:null,t:null,stale:null};
+ if(location.hash==='#/settings')render(true);
+ try{
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.la+'&longitude='+c.lo+'&timezone=auto&current=temperature_2m');
+  const j=await r.json();
+  const tz=j&&j.timezone;
+  if(tz&&SETT.city&&SETT.city.la===c.la&&tz!==SETT.city.tz){SETT.city.tz=tz;ssave();PTS={d:null,t:null,stale:null}}
+ }catch(e){}
+ loadTimes(true);
+ if(location.hash==='#/settings')render(true);
+}
+function geoLoc(){
+ const st=document.getElementById('geostat');
+ if(!navigator.geolocation){if(st)st.textContent='المتصفح ده مش بيدعم تحديد الموقع. اختار مدينتك من اللستة.';return}
+ if(st)st.textContent='بيجيب موقعك…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  SETT.loc={la:+pos.coords.latitude.toFixed(4),lo:+pos.coords.longitude.toFixed(4),n:'موقعي الحالي'};
+  ssave();TFAIL=false;PTS={d:null,t:null,stale:null};loadTimes(true);render(true);
+ },err=>{if(st)st.textContent='مش قادر أجيب موقعك. اختار مدينتك من اللستة أو دوّر عليها.';},{timeout:10000,maximumAge:600000,enableHighAccuracy:false});
+}
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cityq'&&e.key==='Enter'){e.preventDefault();citySearch()}});
+(function(){const g=document.getElementById('gear');if(g)g.addEventListener('click',()=>{if(location.hash==='#/settings')return;location.hash='#/settings'})})();
 function prayerHTML(dk,today){
  const fs=PR.fard||[],ad=PR.adhkar||[],dp=pctDay(dk);
  const past=Object.keys(P).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<today&&Object.keys(P[k]||{}).length).sort().reverse().slice(0,14);
@@ -1666,6 +1853,7 @@ function render(keep){
  if(location.hash==='#/khatma'){if(document.getElementById('mreader')){ovOpen('khatma');return}document.getElementById('app').innerHTML=`<p><a class="back" href="#/">← الرجوع</a></p>`+khSheetHTML();window.scrollTo(0,ky);return}
  if(location.hash==='#/khatma/new'){if(document.getElementById('mreader')){ovOpen('new');return}document.getElementById('app').innerHTML=khCreateHTML();window.scrollTo(0,0);return}
  if(location.hash==='#/install'){document.getElementById('app').innerHTML=installPage();window.scrollTo(0,ky);return}
+ if(location.hash==='#/settings'){document.getElementById('app').innerHTML=settingsHTML();window.scrollTo(0,ky);return}
  const lm=location.hash.match(/^#\/l\/(\d+)/);
  if(lm){document.getElementById('app').innerHTML=lessonPage(+lm[1]);window.scrollTo(0,ky);return}
  const am=location.hash.match(/^#\/a\/([\w-]+)/);
@@ -1723,6 +1911,16 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.wr){if(W.mode){W.start=cairoKey();W.pos=0;W.last='';W.log=[];wsave()}}
  else if(b.dataset.wt){const p=wPlan();if(p&&W.last!==b.dataset.wt){W.pos=Math.max(W.pos||0,p.to);W.last=b.dataset.wt;W.log=Array.isArray(W.log)?W.log:[];if(W.log.indexOf(b.dataset.wt)<0)W.log.push(b.dataset.wt);wsave()}}
  else if(b.dataset.tj){TJ.on=!TJ.on}
+ else if(b.dataset.ptretry){TFAIL=false;loadTimes(true)}
+ else if(b.dataset.citysearch){citySearch();return}
+ else if(b.dataset.citysel!==undefined){const cc=CRES[+b.dataset.citysel];if(cc){pickCity(cc)};return}
+ else if(b.dataset.city){const cc=CITIES.find(x=>x.id===b.dataset.city);if(cc){SETT.city={n:cc.n,la:cc.la,lo:cc.lo,cc:'EG',tz:DEF_TZ};delete SETT.loc;ssave();TFAIL=false;PTS={d:null,t:null,stale:null};loadTimes(true)}}
+ else if(b.dataset.method){SETT.method=+b.dataset.method;ssave();TFAIL=false;PTS={d:null,t:null,stale:null};loadTimes(true)}
+ else if(b.dataset.loc==='1'){geoLoc();return}
+ else if(b.dataset.loc==='0'){delete SETT.loc;ssave();TFAIL=false;PTS={d:null,t:null,stale:null};loadTimes(true)}
+ else if(b.dataset.voice){SETT.voice=b.dataset.voice;ssave();setAdhanSrc()}
+ else if(b.dataset.adj){const ak=b.dataset.adj,av=+b.dataset.adjv,ao=SETT.adj||(SETT.adj={});ao[ak]=Math.max(-15,Math.min(15,Math.round(+ao[ak]||0)+av));ssave()}
+ else if(b.dataset.adhantog){SETT.adhanOff=!SETT.adhanOff;ssave()}
  else if(b.dataset.adhan){adhanPlay()}
  else if(b.dataset.adhanstop){adhanStop();return}
  else if(b.dataset.wx){delete W.mode;delete W.days;wsave()}
@@ -1751,6 +1949,8 @@ if(canInstallHere()&&!instSeen()&&!location.hash){try{localStorage.setItem('rama
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<audio id="adhan" src="adhan-makkah.mp3" preload="none"></audio>
+<!-- الأذان: التسجيلات الثلاثة من أرشيف الإنترنت (azaan-of-world-mosques-english)، رخصة CC Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/). كل ملف هنا نسخة mono MP3 32 kbps من الأصل، والمصادر الكاملة في adhan-voices.json -->
+<button id="gear" type="button" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<audio id="adhan" src="adhan-haram-makkah.mp3" preload="none"></audio>
 </body>
 </html>
