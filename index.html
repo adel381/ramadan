@@ -923,7 +923,7 @@ function mpPlain(){
  root.addEventListener('pointercancel',cancel,{passive:true});
  root.addEventListener('pointerleave',cancel,{passive:true});
 })();
-document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='mpager')return;clearTimeout(mpMS.rt);mpMS.rt=setTimeout(()=>{mpSettle();mpSync()},90)},true);
+document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='mpager')return;clearTimeout(mpMS.rt);mpMS.rt=setTimeout(()=>{try{mpSync()}catch(e){}},90)},true);
 window.addEventListener('resize',()=>{if(!document.getElementById('mpager'))return;clearTimeout(mpMS.zt);mpMS.zt=setTimeout(()=>{const pg=mpMS.pages[Math.min(mpMS.cur,mpMS.pages.length-1)];mpBuild(mpMS.s,pg?pg.a:1)},350)});
 document.getElementById('app').addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');if(!b)return;
