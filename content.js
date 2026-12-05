@@ -520,3 +520,16 @@ window.CONTENT.sections.push({
     }
   ]
 });
+
+// نقل محتوى الصفحة الرئيسية إلى أقسامه: الآيات والأحاديث والأدعية بتتحط في القسم بتاعها
+(function () {
+  var C = window.CONTENT, S = C.sections;
+  function sec(id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; }
+  var f = sec('fasting'), ch = sec('charity');
+  function has(arr, t) { return (arr || []).some(function (x) { return x.text === t; }); }
+  function addTo(s, item) { if (!s || !item || !item.text) return; if (!has(s.fadl, item.text)) s.fadl.push(item); }
+  (C.verses || []).forEach(function (v) { addTo(f, v); });
+  (C.fasting || []).forEach(function (v) { addTo(f, v); });
+  (C.lastTen || []).forEach(function (v) { addTo(f, v); });
+  (C.hadith || []).forEach(function (h) { if (!has(f.fadl, h.text)) addTo(ch, h); });
+})();
