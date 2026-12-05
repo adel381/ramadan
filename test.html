@@ -781,20 +781,15 @@ function mpLongestLine(){
  const P=mpPages();if(!P)return '';
  let best='',bestLen=0;
  for(let k=0;k<P.length;k++){
-  const p=P[k],counts=mpLineCounts(p.num);
-  const segs=mpSegs(p);
-  let li=0,acc=0,line=[];
-  const flush=()=>{const txt=line.join(' ');if(txt.length>bestLen){bestLen=txt.length;best=txt}line=[]};
-  let seen=0;
-  for(const sg of segs){for(let a=sg.a1;a<=sg.a2;a++){
-   const info=mpAyahInfo(sg.s,a);
-   for(const tk of info.tks){
-    if(li<15&&counts[li]===0){flush();li++;while(li<15&&counts[li]===0)li++}
-    line.push(tk);seen++;
-    if(li<15&&counts[li]&&seen>=counts.slice(0,li+1).reduce((x,y)=>x+y,0)){flush();li++}
-   }
-  }}
-  flush();
+  const p=P[k],counts=mpLineCounts(p.num),segs=mpSegs(p);
+  const toks=[];
+  for(const sg of segs){for(let a=sg.a1;a<=sg.a2;a++){const inf=mpAyahInfo(sg.s,a);for(const t of inf.tks)toks.push(t.t)}}
+  let idx=0;
+  for(let li=0;li<15;li++){
+   const c=counts[li];if(!c)continue;
+   const txt=toks.slice(idx,idx+c).join(' ');idx+=c;
+   if(txt.length>bestLen){bestLen=txt.length;best=txt}
+  }
  }
  return best;
 }
