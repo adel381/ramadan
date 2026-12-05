@@ -78,8 +78,8 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .slist{display:flex;flex-direction:column;margin:8px 0}
 .srow{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--hair);text-decoration:none;color:var(--ink);font-size:16px}
 .sn{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);border-radius:50%;font-size:13px;color:var(--deep)}
-.shead{border:3px double var(--teal);border-radius:10px;background:#f7f2ef;text-align:center;padding:7px 10px;margin:14px 0;font-size:18px;font-weight:700;color:var(--deep)}
-.shead span{display:inline-block;padding:0 14px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
+.shead{text-align:center;padding:0;margin:8px 0 2px;font-size:15px;font-weight:700;color:var(--deep);opacity:.85}
+.shead span{display:inline-block;padding:0}
 .mush .an{font-family:"QuranHafs",serif;color:var(--deep);font-size:1em;margin:0 2px}
 .mush .ay{cursor:pointer;border-radius:6px;padding:1px 2px}
 .mush .ay.sel{background:#fdf3dc;box-shadow:inset 0 0 0 2px #f0dcae}
@@ -120,7 +120,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mreader .mh{color:var(--mgreen)}
 .mreader .mush .an{color:var(--mgreen)}
 .mreader .cart{background:var(--mbg);border-color:var(--mgreen2);color:var(--mgreen)}
-.mreader .shead{background:#efe4c2;border-color:#b79b4d;color:var(--mgreen)}
+.mreader .shead{background:none;border:0;color:var(--mgreen)}
 .mreader .mbody .basm{color:var(--mgreen)}
 .mnote{position:absolute;left:0;right:0;bottom:100%;max-height:42vh;overflow:auto;background:var(--mbg);color:var(--mink);padding:0 14px;direction:rtl;box-shadow:0 -6px 14px rgba(0,0,0,.12);z-index:2}
 .mnote p{margin:4px 0}
@@ -130,7 +130,8 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mslrow input{flex:1;min-width:0;accent-color:#a9e6cf;height:22px;margin:0}
 .khp{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:66px;padding:0 10px;border-radius:22px;background:#fff;color:var(--mgreen);font-weight:700;font-size:15px;text-decoration:none;border:2px solid #a9e6cf}
 .mslrow #mpos{margin:0;white-space:nowrap;font-size:13px;color:#d8f1e7}
-.mrow2{display:flex;justify-content:space-around;align-items:center;margin-top:6px;direction:rtl}
+.mrow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;direction:rtl}
+.mposl{flex:1;text-align:center;font-size:13px;color:#d8f1e7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb{width:46px;height:46px;border-radius:50%;border:0;background:var(--mgreen2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .rb:active{filter:brightness(1.25)}
 .mreader.night{--mbg:#12181a;--mink:#ece6d2;--mgreen:#0a3a30;--mgreen2:#14604e}
@@ -893,6 +894,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='locate'){const kp=khActive()&&window.QURAN?khPlanOf(khActive()):null;const st=document.getElementById('tjstat');if(kp){const l=ayLoc(kp.cur);mpGoto(l.s,l.a)}else if(BM)mpGoBm();else if(st)st.textContent='مفيش ختمة ولا علامة قراءة لسه. دوس على أيقونة العلامة عشان تحط علامة.'}
  else if(m==='openp'){mpOpen('mlist');const t=document.querySelector('#mlist [data-t="p"]');if(t)t.click()}
  else if(m==='play2'){ovOpen('audio')}
+ else if(m==='dl'){ovOpen('audio');setTimeout(()=>{const b=document.getElementById('khovbody');const h=b?[...b.querySelectorAll('h3')].find(x=>x.textContent.indexOf('تحميل')>=0):null;if(h)h.scrollIntoView({block:'start'})},320)}
  else if(m==='auplay'){mpAudToggle();setTimeout(auSheetRefresh,80)}
  else if(m==='austop'){mpAudStop();auSheetRefresh()}
  else if(m==='auprev'){mpAudSkip(-1);setTimeout(auSheetRefresh,80)}
@@ -1122,7 +1124,9 @@ const MIC={
  book:'<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>',
  cr:'<path d="M9 6l6 6-6 6"/>',
  cl:'<path d="M15 6l-6 6 6 6"/>',
- srch:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'
+ srch:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+ more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+ dl:'<path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/>'
 };
 function quranReader(sn,ay){
  if(!window.QURAN){loadQuran();return `<p><a class="back" href="#/">← الرجوع</a></p><p class="small" id="qmsg">بيحمّل النص أول مرة، وبعدها بيفضل محفوظ على جهازك…</p>`}
@@ -1133,32 +1137,28 @@ function quranReader(sn,ay){
  return `<div class="mreader${nightGet()?' night':''}" id="mreader">
  <div class="mtb">
   <a class="ib" href="#/" aria-label="الرئيسية">${MI(MIC.back)}</a>
-  <button type="button" class="ib" data-m="open" data-p="mset" aria-label="الإعدادات">${MI(MIC.set)}</button>
+  <button type="button" class="ib" data-m="open" data-p="mset" aria-label="المزيد">${MI(MIC.more)}</button>
+  <button type="button" class="ib" data-m="dl" aria-label="تحميل صوت السورة">${MI(MIC.dl)}</button>
   <button type="button" class="ib" data-m="open" data-p="mlist" aria-label="الفهرس">${MI(MIC.list)}</button>
-  <button type="button" class="ib" data-m="locate" aria-label="روح لمكانك (الختمة أو العلامة)">${MI(MIC.loc)}</button>
-  <button type="button" class="ib" data-m="night" aria-label="الوضع الليلي">${nightGet()?MI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'):MI(MIC.moon)}</button>
-  <a class="ib" href="#/s/lessons" aria-label="الدروس">${MI(MIC.notes)}</a>
-  <button type="button" class="ib" data-m="bm" aria-label="إضافة علامة للقراءة">${MI(MIC.bm)}</button>
+  <button type="button" class="ib" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
+  <button type="button" class="ib" data-m="ovkhatma" aria-label="الختمات">${MI(MIC.kh)}</button>
+  <button type="button" class="ib" data-m="play2" aria-label="القارئ والصوت">${MI(MIC.play)}</button>
  </div>
  <div class="mpager" id="mpager" dir="rtl"></div>
  <div class="mbar2">
   <div class="mnote"><div id="tjbox"></div><p class="small" id="tjstat"></p></div>
-  <div class="mslrow"><input type="range" id="mslide" min="1" max="1" value="1" step="1" dir="rtl" aria-label="الصفحة"><span id="mpos"></span></div>
   <div class="mrow2">
-   <button type="button" class="rb" data-m="play2" aria-label="تشغيل الصوت">${MI(MIC.play)}</button>
-   <button type="button" class="rb" data-m="bm" aria-label="علامة قراءة">${MI(MIC.bm)}</button>
-   <button type="button" class="rb" data-m="ovkhatma" aria-label="الختمات">${MI(MIC.kh)}</button>
    <button type="button" class="rb" data-m="pnx" aria-label="الصفحة السابقة">${MI(MIC.cr)}</button>
+   <span id="mpos" class="mposl"></span>
    <button type="button" class="rb" data-m="pp" aria-label="الصفحة التالية">${MI(MIC.cl)}</button>
-   <button type="button" class="rb" data-m="open" data-p="msearch" aria-label="بحث عن آية">${MI(MIC.srch)}</button>
   </div>
  </div>
- <div class="mpanel" id="mset" hidden><div class="mtop"><b>الإعدادات</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
+ <div class="mpanel" id="mset" hidden><div class="mtop"><b>المزيد</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
   <h3>حجم الخط</h3><div class="row" style="align-items:center"><button type="button" class="btn" data-m="fs" data-v="-1" aria-label="تصغير الخط">أ −</button><b id="mfsv" style="min-width:2.5em;text-align:center">${n(mpMS.fs)}</b><button type="button" class="btn" data-m="fs" data-v="1" aria-label="تكبير الخط">أ +</button></div>
-  <h3>ألوان التجويد</h3><p><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></p><p class="small">الألوان بتتحمّل من الإنترنت أول مرة لكل سورة. من غير نت بيظهر النص عادي.</p>
   <h3>الوضع الليلي</h3><p><button type="button" class="btn" data-m="night">${nightGet()?'إيقاف الوضع الليلي':'تشغيل الوضع الليلي'}</button></p>
-  <h3>الختمة والعلامة</h3><p><button type="button" class="btn" data-m="ovkhatma">${khActive()?'الختمة':'إضافة ختمة'}</button> <button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></p>
-  <p class="small">الصوت: لسه مش متفعّل في النسخة دي.</p>
+  <h3>ألوان التجويد</h3><p><button type="button" class="btn" data-m="tj">${TJ.on?'إخفاء ألوان التجويد':'ألوان التجويد'}</button></p>
+  <h3>علامة القراءة</h3><p><button type="button" class="btn" data-m="bm">حط علامة عند الآية اللي أنا فيها</button> <button type="button" class="btn" id="mbmgo" data-m="bmgo" hidden></button></p><p><button type="button" class="btn" data-m="locate">روح لمكاني (الختمة أو العلامة)</button></p>
+  <h3>الدروس</h3><p><a class="btn" href="#/s/lessons">افتح الدروس</a></p>
  </div>
  <div class="mpanel" id="msearch" hidden><div class="mtop"><b>بحث عن آية</b><button type="button" class="btn" data-m="close">إغلاق</button></div><input type="search" class="msq" id="msq" placeholder="اكتب كلمة أو جزء من آية" aria-label="بحث عن آية" autocomplete="off"><div id="msres"></div></div>
  <div class="mpanel" id="mlist" hidden><div class="mtop"><b>الفهرس</b><button type="button" class="btn" data-m="close">إغلاق</button></div>
