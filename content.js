@@ -728,7 +728,7 @@ window.ATHKAR = {
 };
 
 // صفحة التثبيت: رابط تحميل ملف الأندرويد (APK). غيّره لما يتنزل إصدار جديد.
-window.INSTALL = { "apk": "app/RamadanPrep-1.2f.apk" };
+window.INSTALL = { "apk": "app/RamadanPrep-1.2g.apk" };
 
 // صوت القارئ في المصحف. لسه ما اتحددش قارئ، فالزر بيقول كده. لما يتحدد:
 //   window.RECITER = { name: "اسم القارئ", url: "https://.../{s3}{a3}.mp3" }   ({s3} رقم السورة ٣ خانات، {a3} رقم الآية ٣ خانات)
