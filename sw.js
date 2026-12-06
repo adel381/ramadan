@@ -3,9 +3,10 @@ const AUC='ramadan-audio-v1';
 const TJC='ramadan-tajweed-v1';
 const QFC='ramadan-qcf-v1';
 const ADC='ramadan-adhkar-v2';
+const LAC='ramadan-lessons-audio-v1';
 const DATA=['./quran.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(QFC).then(c=>c.addAll(DATA.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==TJC&&k!==AUC&&k!==QFC&&k!==ADC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==TJC&&k!==AUC&&k!==QFC&&k!==ADC&&k!==LAC).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const u=e.request.url;
