@@ -1781,7 +1781,7 @@ const LSKEY='ramadan.lessons.v1',REMKEY='ramadan.lessons.remote.v1',SEEKEY='rama
 let LS=(()=>{try{const v=JSON.parse(localStorage.getItem(LSKEY));if(v&&Array.isArray(v.items))return {items:v.items}}catch(e){}return {items:[]}})();
 let REM=(()=>{try{const v=JSON.parse(localStorage.getItem(REMKEY));if(v&&Array.isArray(v.items))return v}catch(e){}return {at:0,items:[]}})();
 let SEEN=(()=>{try{const v=JSON.parse(localStorage.getItem(SEEKEY));return Array.isArray(v)?v:[]}catch(e){}return []})();
-let lt=null,LEDIT=null,LDEL=null,RFETCH=false;
+let lt=null,LEDIT=null,LDEL=null,RFETCH=false,LFLAST=0;
 const lsave=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(LS))}catch(e){}};
 const seenSave=()=>{try{localStorage.setItem(SEEKEY,JSON.stringify(SEEN))}catch(e){}};
 const lfind=id=>LS.items.find(x=>x.id===id);
@@ -1797,8 +1797,8 @@ function lessonsMerge(list){
 }
 function lessonsRefresh(force){
  if(!navigator.onLine||RFETCH)return;
- if(!force&&REM.at&&Date.now()-REM.at<21600000)return;
- RFETCH=true;
+ if(!force&&Date.now()-LFLAST<15000)return;
+ RFETCH=true;LFLAST=Date.now();
  fetch('durus/lessons.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
   RFETCH=false;
   if(d&&Array.isArray(d.items)){
@@ -1810,6 +1810,9 @@ function lessonsRefresh(force){
   }
  }).catch(()=>{RFETCH=false});
 }
+window.addEventListener('online',()=>lessonsRefresh(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lessonsRefresh(false)});
+window.addEventListener('load',()=>lessonsRefresh(true));
 function lessonsAdd(){
  const a=document.getElementById('ltitle'),b=document.getElementById('lsrc');
  const ti=a?String(a.value||'').trim():'',sr=b?String(b.value||'').trim():'';
