@@ -296,6 +296,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .lprog span{margin:0;white-space:nowrap}
 .lbar{flex:1;height:10px;border-radius:6px;background:#e9e4e1;overflow:hidden}
 .lbar i{display:block;height:100%;background:var(--teal)}
+.laud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.lplay{min-width:150px}
 .lnew{flex:none;border:1px solid var(--teal);background:#eef7f3;color:var(--deep);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
 </style>
 </head>
@@ -1789,8 +1790,8 @@ function lessonsMerge(list){
  const own=LS.items.filter(x=>!x.rid);
  const rem=list.map(it=>{
   const cur=prev[it.id];
-  if(cur){if(it.title)cur.title=it.title;if(it.src!==undefined)cur.src=it.src||'';if(it.link!==undefined)cur.link=it.link||'';return cur}
-  return {id:'r'+it.id,rid:it.id,title:it.title||'درس',src:it.src||'',link:it.link||'',done:false,sum:'',at:Date.now()};
+  if(cur){if(it.title)cur.title=it.title;if(it.src!==undefined)cur.src=it.src||'';if(it.link!==undefined)cur.link=it.link||'';cur.audio=it.audio||'';cur.text=it.text||'';cur.duration=it.duration||'';return cur}
+  return {id:'r'+it.id,rid:it.id,title:it.title||'درس',src:it.src||'',link:it.link||'',audio:it.audio||'',text:it.text||'',duration:it.duration||'',done:false,sum:'',at:Date.now()};
  });
  LS.items=rem.concat(own);lsave();
 }
@@ -1824,6 +1825,28 @@ function lessonsSave(id){
  x.title=ti;x.src=b?String(b.value||'').trim():x.src;
  lsave();LEDIT=null;LDEL=null;
 }
+const LAC='ramadan-lessons-audio-v1';
+let LAUD=null,LAID='',LABUSY='';
+function lauLabel(id){if(LABUSY===id)return 'جارٍ التحميل…';if(LAID===id&&LAUD&&!LAUD.paused&&!LAUD.ended)return '⏸ إيقاف مؤقت';return '▶ تشغيل الدرس'}
+function lauSync(msg,mid){document.querySelectorAll('[data-lplay]').forEach(b=>{b.textContent=lauLabel(b.dataset.lplay)});document.querySelectorAll('[data-lmsg]').forEach(m=>{m.textContent=(mid&&m.dataset.lmsg===mid)?(msg||''):''})}
+function lauBlob(url){
+ const abs=new URL(url,location.href).href;
+ if(!window.caches)return fetch(abs).then(r=>{if(!r.ok)throw 0;return r.blob()});
+ return caches.open(LAC).then(c=>c.match(abs).then(hit=>hit||fetch(abs).then(r=>{if(!r.ok)throw 0;c.put(abs,r.clone()).catch(()=>{});return r}))).then(r=>r.blob());
+}
+function lessonsPlay(id){
+ const x=lfind(id);if(!x||!x.audio)return;
+ if(!LAUD){LAUD=new Audio();LAUD.preload='none';['play','pause','ended'].forEach(ev=>LAUD.addEventListener(ev,()=>lauSync()))}
+ if(LAID===id&&LAUD.src){if(LAUD.paused)LAUD.play().catch(()=>{});else LAUD.pause();lauSync();return}
+ if(LABUSY)return;
+ LAUD.pause();LABUSY=id;lauSync('أول مرة بيتحمّل الملف، وبعدها يشتغل من غير نت.',id);
+ lauBlob(x.audio).then(b=>{
+  LABUSY='';
+  if(LAUD.src&&LAUD.src.indexOf('blob:')===0)try{URL.revokeObjectURL(LAUD.src)}catch(e){}
+  LAUD.src=URL.createObjectURL(b);LAID=id;
+  return LAUD.play();
+ }).then(()=>lauSync()).catch(()=>{LABUSY='';lauSync('مش قادر أحمّل الدرس. اتأكد من النت وجرّب تاني.',id)});
+}
 function lessonsHTML(){
  const it=LS.items,dn=it.filter(x=>x.done).length,pc=it.length?Math.round(dn*100/it.length):0;
  const head=it.length?`<div class="lprog"><span class="small">خلصت ${n(dn)} من ${n(it.length)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>`:'';
@@ -1840,6 +1863,8 @@ function lessonsHTML(){
   return `<div class="lcard${x.done?' done':''}">
   <div class="ltop"><button type="button" class="check" data-ldone="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="خلصت الدرس"><span class="box">${x.done?'✓':''}</span></button><b>${esc(x.title)}</b>${isNew?`<button type="button" class="lnew" data-lseen="${esc(x.rid)}">جديد</button>`:''}</div>
   ${x.src?`<p class="small">${esc(x.src)}</p>`:''}
+  ${x.audio&&okSrc(x.audio)?`<div class="laud"><button type="button" class="btn lplay" data-lplay="${esc(x.id)}">${lauLabel(x.id)}</button>${x.duration?`<span class="small">${esc(x.duration)}</span>`:''}<span class="small lmsg" data-lmsg="${esc(x.id)}"></span></div>`:''}
+  ${x.text?`<div class="ltext">${esc(x.text)}</div>`:''}
   ${x.link?`<p class="small"><a href="${esc(x.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
   <textarea class="jbox lsum" data-lsum="${esc(x.id)}" rows="4" dir="rtl" placeholder="اكتب هنا اللي فهمته من الدرس" aria-label="ملخص الدرس">${esc(x.sum||'')}</textarea>
   ${mine?`<div class="lbtns">${LDEL===x.id?`<button type="button" class="btn" data-ldelok="${esc(x.id)}">تأكيد الحذف</button><button type="button" class="btn" data-lcancel="1">إلغاء</button>`:`<button type="button" class="btn" data-ledit="${esc(x.id)}">تعديل</button><button type="button" class="btn" data-ldel="${esc(x.id)}">حذف</button>`}</div>`:''}</div>`;
@@ -2037,6 +2062,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(b.dataset.thb){thAdd(b.dataset.thb)}
  else if(b.dataset.thr){thReset(b.dataset.thr)}
  else if(b.dataset.p){const t=P[b.dataset.pd]||(P[b.dataset.pd]={});if(t[b.dataset.p])delete t[b.dataset.p];else t[b.dataset.p]=true;psave()}
+ else if(b.dataset.lplay){lessonsPlay(b.dataset.lplay);return}
  else if(b.dataset.lref){lessonsRefresh(true)}
  else if(b.dataset.lseen){const rid=b.dataset.lseen;if(SEEN.indexOf(rid)<0){SEEN.push(rid);seenSave()}}
  else if(b.dataset.ladd){lessonsAdd()}
