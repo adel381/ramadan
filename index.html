@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الاستعداد لرمضان</title>
-<meta name="theme-color" content="#0f4c5c">
+<meta name="theme-color" content="#1e140e">
 <meta name="description" content="عدّاد تنازلي لرمضان وخطة يومية لثلاثين يومًا: ورد قرآن، صيام، صدقة، ودعاء.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رمضان">
-<meta name="theme-color" content="#0f4c5c" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a3a30" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1e140e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e140e" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 html{-webkit-text-size-adjust:100%}
@@ -298,6 +298,42 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .lbar i{display:block;height:100%;background:var(--teal)}
 .laud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.lplay{min-width:150px}
 .lnew{flex:none;border:1px solid var(--teal);background:#eef7f3;color:var(--deep);border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* 2.2 theme: dark brown ground, gold ornament */
+:root{--ink:#f3e7cd;--ink2:#cdbb94;--hair:#4d3a28;--teal:#d4af37;--bg:#1e140e;--deep:#ecd48a;--card:#2a1c13;--card2:#33241a;--goldtx:#1e140e;color-scheme:dark}
+body{background:var(--bg);color:var(--ink)}
+body.homebg{background-color:var(--bg);background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23d4af37' stroke-opacity='.10' stroke-width='1'><rect x='14' y='14' width='36' height='36'/><rect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/><circle cx='32' cy='32' r='7'/><circle cx='32' cy='32' r='2.5'/><path d='M0 -6L6 0L0 6L-6 0ZM64 -6L70 0L64 6L58 0ZM0 58L6 64L0 70L-6 64ZM64 58L70 64L64 70L58 64Z'/><path d='M32 14V0M32 50V64M14 32H0M50 32H64'/></svg>");background-size:64px 64px;background-position:center top}
+a{color:var(--deep)}
+.btn,.day{background:var(--card);color:var(--ink)}
+.day[aria-pressed=true]{background:var(--teal);color:var(--goldtx);border-color:var(--teal)}
+.box{color:var(--goldtx)}
+figure,.sec,.tile,.lcard{background:var(--card)}
+.note{background:var(--card2)}
+.jbox,.lbox,.pcard,.tjpanel,.tjleg,.ptime,.thcard{background:var(--card);color:var(--ink)}
+.pbar,.pring .ptrk{background:#4d3a28;stroke:#4d3a28}
+.pring .ptrk{background:none}
+.shead{background:var(--card2);color:var(--deep);border-color:var(--teal)}
+.thbtn{background:var(--card2);color:var(--deep);border-color:var(--teal)}
+.thr{color:var(--ink2)}
+.mush .ay.sel{background:#3a2a1c;box-shadow:inset 0 0 0 2px #8a6a2a}
+.mreader{--mbg:#1e140e;--mink:#f3e7cd;--mgreen:#34241a;--mgreen2:#8a6a2a;background:#1e140e}
+.mreader .mh,.mreader .mush .an,.mreader .cart,.mreader .mbody .basm,.mreader .mnote a{color:#ecd48a}
+.mreader .cart{border-color:#8a6a2a}
+.mreader .shead{background:#33241a;color:#ecd48a;border-color:#8a6a2a}
+.mreader .khp{background:#ecd48a;color:#1e140e;border-color:#d4af37}
+.mreader .mslrow input{accent-color:#d4af37}
+.mreader .mslrow #mpos,.mreader .mposl{color:#ecd48a}
+.mreader .mpanel,.mreader .mlist{background:#1e140e;color:#f3e7cd}
+.mreader .mpanel .mtop{background:#1e140e}
+.mreader .mpanel .btn,.mreader .mpanel .mres,.mreader .mpanel a.btn{background:#2a1c13;color:#f3e7cd;border-color:#4d3a28}
+.mreader .mpanel .srow,.mreader .mpanel a{color:#f3e7cd}
+.mreader .mpanel .mres b{color:#ecd48a}
+.mreader .tjpanel,.mreader .tjleg{background:#2a1c13;color:#f3e7cd;border-color:#4d3a28}
+.mreader .bayt{color:#ecd48a}
+.mreader .chip{color:#f3e7cd;border-color:#4d3a28}
+.mreader .madda_necessary{color:#9aa8ff}.mreader .madda_obligatory{color:#7f93ff}.mreader .madda_permissible{color:#8d9cff}.mreader .madda_normal{color:#7fa0ff}
+#gear{background:rgba(42,28,19,.96);color:#d4af37;border-color:#8a6a2a}
+.mreader .mush .ay.playing{background:#3a2a1c;box-shadow:inset 0 0 0 2px #8a6a2a}
 </style>
 </head>
 <body>
@@ -515,6 +551,7 @@ function settingsHTML(){
  <div class="chips" id="voicebox">${voiceHTML()}</div>
  <h3>الأذان التلقائي</h3>
  <p><button type="button" class="btn" data-adhantog="1" aria-pressed="${!SETT.adhanOff}">${SETT.adhanOff?'الأذان التلقائي: مقفول':'الأذان التلقائي: شغّال'}</button></p>
+ ${(()=>{const m=/RamadanApp\/(\d+)/.exec(navigator.userAgent||'');return m&&+m[1]>=16?`<h3>صلاحيات الأذان</h3><p><a class="btn" style="text-decoration:none;color:var(--deep)" href="ramadan-app://perm">صلاحيات الأذان</a></p><p class="small">الإشعارات، وتوفير البطارية، والمنبّهات الدقيقة. كل ضغطة تفتح خطوة واحدة من إعدادات الجهاز.</p>`:''})()}
  <p class="small">التوقيت: ${esc(tzLabel())}${sh?' · ساعتك فرقها '+n(Math.abs(Math.round(sh/60)))+' ساعة':''}</p>`;
 }
 function voiceHTML(){
@@ -1971,7 +2008,7 @@ const quote=(k,t,s)=>`<figure><b>${esc(k||'')}</b><blockquote>${esc(t||'')}</blo
 const q=i=>quote(i.kind,i.text,i.source);
 const qs=a=>a.map(q).join('');
 const check=(id,l)=>`<button type="button" class="check" data-c="${id}" aria-pressed="${!!st.checks[id]}"><span class="box">${st.checks[id]?'✓':''}</span><span>${esc(l)}</span></button>`;
-let ATHCAT='';function athFresh(){const m=location.hash.match(/^#\/a\/([\w-]+)/);const id=m?m[1]:'';if(id&&id!==ATHCAT){let ch=false;Object.keys(TH).forEach(k=>{if(k.indexOf(id+'/')===0){delete TH[k];ch=true}});if(ch)thsave()}ATHCAT=id}
+let ATHCAT='';function athFresh(){const m=location.hash.match(/^#\/a\/([\w-]+)/);const id=m?m[1]:'';if(id&&id!==ATHCAT){let ch=false;Object.keys(TH).forEach(k=>{if(k.indexOf(id+'/')===0){delete TH[k];ch=true}});if(ch)thsave()}ATHCAT=id;try{const h=location.hash;document.body.classList.toggle('homebg',h===''||h==='#'||h==='#/')}catch(e){}}
 function render(keep){
  athFresh();
  const ky=keep?window.scrollY:0;
