@@ -1971,7 +1971,9 @@ const quote=(k,t,s)=>`<figure><b>${esc(k||'')}</b><blockquote>${esc(t||'')}</blo
 const q=i=>quote(i.kind,i.text,i.source);
 const qs=a=>a.map(q).join('');
 const check=(id,l)=>`<button type="button" class="check" data-c="${id}" aria-pressed="${!!st.checks[id]}"><span class="box">${st.checks[id]?'✓':''}</span><span>${esc(l)}</span></button>`;
+let ATHCAT='';function athFresh(){const m=location.hash.match(/^#\/a\/([\w-]+)/);const id=m?m[1]:'';if(id&&id!==ATHCAT){let ch=false;Object.keys(TH).forEach(k=>{if(k.indexOf(id+'/')===0){delete TH[k];ch=true}});if(ch)thsave()}ATHCAT=id}
 function render(keep){
+ athFresh();
  const ky=keep?window.scrollY:0;
  {const mm=location.hash.match(/^#\/q\/(\d+)/);const same=!!document.getElementById('mreader')&&mm&&mpMS.s===+mm[1];
   if(!same){HST=[];OVS=[];TJOPEN=false;const ov=document.getElementById('khov');if(ov)ov.remove()}}
