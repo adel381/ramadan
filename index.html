@@ -344,7 +344,7 @@ figure,.sec,.tile,.lcard{background:var(--card)}
 <script src="content.js?v=27i"></script>
 <script>
 /* التحديث لوحده: أول ما التطبيق يفتح بيدوّر على نسخة جديدة وبيستبدلها بنفسه */
-window.__BUILD='2.3';
+window.__BUILD='2.3-y';
 (function(){
  var B=window.__BUILD,K='ramadan.build.v1';
  function lastTry(){try{return +sessionStorage.getItem(K)||0}catch(e){return 0}}
@@ -358,7 +358,11 @@ window.__BUILD='2.3';
    if(v===B)return;
    if(Date.now()-lastTry()<15000)return;
    mark();
-   location.reload();
+   return fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=t.match(/__BUILD='([^']+)'/);
+    if(!m||m[1]===B)return;
+    location.reload();
+   });
   }).catch(function(){});
  }
  function reg(){
