@@ -347,17 +347,17 @@ figure,.sec,.tile,.lcard{background:var(--card)}
 window.__BUILD='2.3';
 (function(){
  var B=window.__BUILD,K='ramadan.build.v1';
- function last(){try{return sessionStorage.getItem(K)||''}catch(e){return ''}}
- function set(v){try{sessionStorage.setItem(K,v)}catch(e){}}
+ function lastTry(){try{return +sessionStorage.getItem(K)||0}catch(e){return 0}}
+ function mark(){try{sessionStorage.setItem(K,String(Date.now()))}catch(e){}}
  try{window.__LOADS=(+sessionStorage.getItem('ramadan.loads.v1')||0)+1;sessionStorage.setItem('ramadan.loads.v1',String(window.__LOADS))}catch(e){window.__LOADS=0}
  function check(){
   if(!navigator.onLine)return;
   fetch('web-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
    if(!d||!d.v)return;
    var v=String(d.v);
-   if(v===B){set(B);return}
-   if(last()===v)return;
-   set(v);
+   if(v===B)return;
+   if(Date.now()-lastTry()<15000)return;
+   mark();
    location.reload();
   }).catch(function(){});
  }
