@@ -160,7 +160,7 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .mpager{overscroll-behavior-x:contain}
 .mtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border-bottom:1px solid var(--hair);min-height:48px}
 .mtop .back{text-decoration:none}
-.mpager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;direction:rtl}
+.mpager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;scrollbar-width:none;direction:rtl;touch-action:pan-y;overscroll-behavior-x:contain}
 .mpager::-webkit-scrollbar{display:none}
 .mpage{flex:0 0 100%;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
 .mh{flex:none;height:30px;width:100%;max-width:600px;box-sizing:border-box;padding:6px 18px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--deep);font-weight:700}
@@ -293,6 +293,9 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .lbtns .btn{min-height:40px;padding:6px 12px;font-size:14px}
 .lprog{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.lser{display:block;text-decoration:none;color:inherit}
+.lser b{font-size:17px}
+.lpartn{margin:16px 0 -4px;color:var(--deep);font-weight:700}
 .lprog span{margin:0;white-space:nowrap}
 .lbar{flex:1;height:10px;border-radius:6px;background:#e9e4e1;overflow:hidden}
 .lbar i{display:block;height:100%;background:var(--teal)}
@@ -1392,14 +1395,21 @@ function mpWindow(k){
 }
 function mpGo(k){
  const pager=document.getElementById('mpager');if(!pager)return;
- const el=pager.children[k];if(el)el.scrollIntoView({inline:'start',block:'nearest',behavior:'auto'});
+ const n=(mpMS.pages&&mpMS.pages.length)||pager.children.length;
+ if(!n)return;
+ k=Math.min(n-1,Math.max(0,Math.round(+k)||0));
+ const el=pager.children[k];
+ if(el){
+  const pr=pager.getBoundingClientRect(),er=el.getBoundingClientRect();
+  pager.scrollLeft+=Math.round(er.left-pr.left);
+ }
  mpMS.cur=k;
 }
-function mpSync(){
- const pager=document.getElementById('mpager');if(!pager||!mpMS.pages.length)return;
- const k=Math.min(Math.max(Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth),0),pager.children.length-1);
+function mpState(k){
+ const P=mpMS.pages;if(!P||!P.length)return;
+ k=Math.min(P.length-1,Math.max(0,Math.round(+k)||0));
  mpMS.cur=k;mpWindow(k);
- const p=mpMS.pages[k];if(!p)return;
+ const p=P[k];if(!p)return;
  const l=ayLoc(p.g1);mpMS.s=l.s;
  LP={s:l.s,a:l.a};lsset(LPK,LP);
  try{
@@ -1408,6 +1418,45 @@ function mpSync(){
  }catch(e){}
  mpRefresh();
 }
+function mpSync(){
+ if(mpMS.lock)return;
+ const pager=document.getElementById('mpager');if(!pager||!mpMS.pages.length)return;
+ if(!(pager.clientWidth>0))return;
+ mpState(Math.round(Math.abs(pager.scrollLeft)/pager.clientWidth));
+}
+// تقليب الصفحة: صفحة واحدة بالظبط لكل سحبة، وبيقف عند أول صفحة وآخر صفحة (مافيش لف)
+function mpTurn(d){
+ const P=mpMS.pages;if(!P||!P.length)return;
+ const from=Math.min(P.length-1,Math.max(0,mpMS.cur|0));
+ const k=Math.min(P.length-1,Math.max(0,from+d));
+ mpMS.lock=1;
+ mpGo(k);mpState(k);
+ clearTimeout(mpMS.lt);
+ mpMS.lt=setTimeout(()=>{mpMS.lock=0;try{mpSync()}catch(e){}},260);
+}
+(function(){
+ const app=document.getElementById('app');if(!app)return;
+ let g=null;
+ app.addEventListener('pointerdown',e=>{
+  if(!e.target||!e.target.closest||!e.target.closest('#mpager'))return;
+  if(e.pointerType==='mouse'&&e.buttons!==1)return;
+  g={id:e.pointerId,x:e.clientX,y:e.clientY,h:false};
+ },{passive:true});
+ app.addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.h&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.5)g.h=true;
+ },{passive:true});
+ app.addEventListener('pointerup',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  const s0=g;g=null;
+  const dx=e.clientX-s0.x,dy=e.clientY-s0.y;
+  if(!s0.h||Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)*1.2)return;
+  mpTurn(dx>0?1:-1);
+ },{passive:true});
+ const drop=e=>{if(g&&e.pointerId===g.id)g=null};
+ app.addEventListener('pointercancel',drop,{passive:true});
+})();
 function mpPageOf(a){return mpPageOfAyah(mpMS.s,a)}
 function mpBmLabel(){
  if(!BM)return '';
@@ -1482,7 +1531,7 @@ document.getElementById('app').addEventListener('click',e=>{
  else if(m==='goto')mpGoto(+b.dataset.s,+b.dataset.a);
  else if(m==='gopage'){mpClosePanels();mpGo(+b.dataset.k)}
  else if(m==='tab'){document.querySelectorAll('#mlist [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));document.querySelectorAll('#mlist .mtabbody').forEach(x=>{x.hidden=x.dataset.tb!==b.dataset.t})}
- else if(m==='pp'){mpGo(Math.min(mpMS.cur+1,mpMS.pages.length))}
+ else if(m==='pp'){mpGo(Math.min(mpMS.cur+1,Math.max(0,mpMS.pages.length-1)))}
  else if(m==='pnx'){mpGo(Math.max(mpMS.cur-1,0))}
  else if(m==='pn'){mpGo(Math.max(mpMS.cur-1,0))}
  else if(m==='aud'){const p=document.getElementById('maudp');if(p)p.hidden=!p.hidden}
@@ -1823,8 +1872,8 @@ function lessonsMerge(list){
  const own=LS.items.filter(x=>!x.rid);
  const rem=list.map(it=>{
   const cur=prev[it.id];
-  if(cur){if(it.title)cur.title=it.title;if(it.src!==undefined)cur.src=it.src||'';if(it.link!==undefined)cur.link=it.link||'';cur.audio=it.audio||'';cur.text=it.text||'';cur.duration=it.duration||'';return cur}
-  return {id:'r'+it.id,rid:it.id,title:it.title||'درس',src:it.src||'',link:it.link||'',audio:it.audio||'',text:it.text||'',duration:it.duration||'',done:false,sum:'',at:Date.now()};
+  if(cur){if(it.title)cur.title=it.title;if(it.src!==undefined)cur.src=it.src||'';if(it.link!==undefined)cur.link=it.link||'';cur.audio=it.audio||'';cur.text=it.text||'';cur.duration=it.duration||'';if(it.sid!==undefined)cur.sid=it.sid?String(it.sid):'';if(it.stitle!==undefined)cur.stitle=it.stitle||'';if(it.spart!==undefined)cur.spart=+it.spart||0;return cur}
+  return {id:'r'+it.id,rid:it.id,title:it.title||'درس',src:it.src||'',link:it.link||'',audio:it.audio||'',text:it.text||'',duration:it.duration||'',sid:it.sid?String(it.sid):'',stitle:it.stitle||'',spart:+it.spart||0,done:false,sum:'',at:Date.now()};
  });
  LS.items=rem.concat(own);lsave();
 }
@@ -1838,8 +1887,7 @@ function lessonsRefresh(force){
    REM={at:Date.now(),items:d.items};
    try{localStorage.setItem(REMKEY,JSON.stringify(REM))}catch(e){}
    lessonsMerge(d.items);
-   const ae=document.activeElement,tg=ae&&ae.tagName;
-   if(location.hash.indexOf('#/s/lessons')===0&&tg!=='INPUT'&&tg!=='TEXTAREA')render(true);
+   lRerender();
   }
  }).catch(()=>{RFETCH=false});
 }
@@ -1883,6 +1931,58 @@ function lessonsPlay(id){
   return LAUD.play();
  }).then(()=>lauSync()).catch(()=>{LABUSY='';lauSync('',id)});
 }
+// السلسلة: الدرس اللي متقسّم أجزاء بيظهر كدرس واحد رئيسي، والضغط عليه بيفتح أجزاؤه
+const lhash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 's'+h.toString(36)};
+function lserOf(x){
+ if(x&&x.sid)return {sid:String(x.sid),title:x.stitle||''};
+ const src=String((x&&x.src)||'');
+ const m=src.match(/«([^»]{2,60})»/);
+ if(m)return {sid:lhash(src),title:m[1]};
+ return null;
+}
+function lgroup(items){
+ const it=items||[],ks=it.map(lserOf),cnt={};
+ ks.forEach(k=>{if(k)cnt[k.sid]=(cnt[k.sid]||0)+1});
+ const out=[],pos={};
+ it.forEach((x,i)=>{
+  const k=ks[i];
+  if(!k||(cnt[k.sid]||0)<2){out.push({kind:'one',items:[x]});return}
+  if(pos[k.sid]!==undefined){out[pos[k.sid]].items.push(x);return}
+  pos[k.sid]=out.length;out.push({kind:'series',sid:k.sid,title:k.title||x.title||'سلسلة',items:[x]});
+ });
+ out.forEach(g=>{if(g.kind==='series')g.items.sort((a,b)=>((+a.spart||0)-(+b.spart||0))||0)});
+ return out;
+}
+function lserHTML(g){
+ const tot=g.items.length,dn=g.items.filter(x=>x.done).length,pc=tot?Math.round(dn*100/tot):0;
+ const src=(g.items.find(x=>x.src)||{}).src||'';
+ return `<a class="lcard lser" href="#/srs/${esc(g.sid)}">
+ <div class="ltop"><b>${esc(g.title)}</b></div>
+ ${src?`<p class="small">${esc(src)}</p>`:''}
+ <div class="lprog"><span class="small">سلسلة · ${n(tot)} دروس · خلصت ${n(dn)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>
+ <p class="small">افتح السلسلة وابدأ من الدرس الأول</p></a>`;
+}
+function lRerender(){
+ const ae=document.activeElement,tg=ae&&ae.tagName;
+ if(tg==='INPUT'||tg==='TEXTAREA')return;
+ const h=location.hash;
+ if(h.indexOf('#/s/lessons')===0||h.indexOf('#/srs/')===0)render(true);
+}
+function seriesPage(sid){
+ const g=lgroup(LS.items).find(x=>x.kind==='series'&&x.sid===sid);
+ if(!g){
+  lessonsRefresh(false);
+  return `<p><a class="back" href="#/s/lessons">← الدروس</a></p><h1>السلسلة</h1><p class="small">جارٍ التحميل…</p><p><a class="back" href="#/s/lessons">← الدروس</a></p>`;
+ }
+ const tot=g.items.length,dn=g.items.filter(x=>x.done).length,pc=tot?Math.round(dn*100/tot):0;
+ const src=(g.items.find(x=>x.src)||{}).src||'';
+ const parts=g.items.map((x,i)=>`<p class="small lpartn">الجزء ${n(i+1)}</p>`+lcardHTML(x)).join('');
+ return `<p><a class="back" href="#/s/lessons">← الدروس</a></p><h1>${esc(g.title)}</h1>
+ ${src?`<p class="small">${esc(src)}</p>`:''}
+ <div class="lprog"><span class="small">خلصت ${n(dn)} من ${n(tot)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>
+ ${parts}
+ <p><a class="back" href="#/s/lessons">← الدروس</a></p>`;
+}
 function lessonsHTML(){
  const it=LS.items,dn=it.filter(x=>x.done).length,pc=it.length?Math.round(dn*100/it.length):0;
  const head=it.length?`<div class="lprog"><span class="small">خلصت ${n(dn)} من ${n(it.length)}</span><span class="lbar"><i style="width:${pc}%"></i></span></div>`:'';
@@ -1892,7 +1992,10 @@ function lessonsHTML(){
  <input class="lin" id="lsrc" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر">
  <div class="row"><button type="button" class="btn" data-ladd="1">أضف درس</button></div></div>`;
  if(!it.length)return head+upd+form;
- const cards=it.map(x=>{
+ const cards=lgroup(it).map(g=>g.kind==='series'?lserHTML(g):lcardHTML(g.items[0])).join('');
+ return head+upd+cards+form;
+}
+function lcardHTML(x){
   if(LEDIT===x.id)return `<div class="lcard"><input class="lin" id="etitle" value="${esc(x.title)}" aria-label="اسم الدرس"><input class="lin" id="esrc" value="${esc(x.src||'')}" placeholder="الشيخ أو المصدر (اختياري)" aria-label="الشيخ أو المصدر"><div class="lbtns"><button type="button" class="btn" data-lsave="${esc(x.id)}">حفظ التعديل</button><button type="button" class="btn" data-lcancel="1">إلغاء</button></div></div>`;
   const isNew=!!(x.rid&&SEEN.indexOf(x.rid)<0);
   const mine=!x.rid;
@@ -1904,8 +2007,6 @@ function lessonsHTML(){
   ${x.link?`<p class="small"><a href="${esc(x.link)}" target="_blank" rel="noopener">صفحة الدرس</a></p>`:''}
   <textarea class="jbox lsum" data-lsum="${esc(x.id)}" rows="4" dir="rtl" placeholder="ملخص الدرس" aria-label="ملخص الدرس">${esc(x.sum||'')}</textarea>
   ${mine?`<div class="lbtns">${LDEL===x.id?`<button type="button" class="btn" data-ldelok="${esc(x.id)}">تأكيد الحذف</button><button type="button" class="btn" data-lcancel="1">إلغاء</button>`:`<button type="button" class="btn" data-ledit="${esc(x.id)}">تعديل</button><button type="button" class="btn" data-ldel="${esc(x.id)}">حذف</button>`}</div>`:''}</div>`;
- }).join('');
- return head+upd+cards+form;
 }
 function lessonsPage(sc,i){
  lessonsRefresh(false);
@@ -2025,6 +2126,8 @@ function render(keep){
  if(location.hash==='#/khatma/new'){if(document.getElementById('mreader')){ovOpen('new');return}document.getElementById('app').innerHTML=khCreateHTML();window.scrollTo(0,0);return}
  if(location.hash==='#/install'){document.getElementById('app').innerHTML=installPage();window.scrollTo(0,ky);return}
  if(location.hash==='#/settings'){document.getElementById('app').innerHTML=settingsHTML();window.scrollTo(0,ky);return}
+ const srsm=location.hash.match(/^#\/srs\/([\w-]+)/);
+ if(srsm){document.getElementById('app').innerHTML=seriesPage(srsm[1]);window.scrollTo(0,ky);return}
  const lm=location.hash.match(/^#\/l\/(\d+)/);
  if(lm){document.getElementById('app').innerHTML=lessonPage(+lm[1]);window.scrollTo(0,ky);return}
  const am=location.hash.match(/^#\/a\/([\w-]+)/);
