@@ -245,9 +245,12 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .aref{color:var(--deep);text-decoration:underline;text-underline-offset:4px}
 .kcs h3{margin:18px 0 6px;font-size:16px;color:var(--deep)}
 .kcs .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.kcs input[type=text],.kcs input[type=number],.kcs input[type=time],.kcs select{font:inherit;font-size:16px;padding:9px;border:1px solid var(--hair);border-radius:8px;background:#fff;box-sizing:border-box;max-width:100%}
+.kcs input[type=text],.kcs input[type=number],.kcs input[type=time],.kcs select{font:inherit;font-size:16px;padding:9px;border:1px solid var(--hair);border-radius:8px;background:#fff;color:#1d1206;box-sizing:border-box;max-width:100%}
 .kcs input[type=text]{width:100%}
 .kcs input[type=range]{width:100%}
+.kcs label b{color:#d4af37;font-size:19px;font-weight:700}
+.kcper{display:flex;align-items:baseline;gap:8px;margin:4px 0 0}
+.kcper b{font-size:26px;color:#d4af37;line-height:1.2}
 .kcs .seg .btn[aria-pressed="true"],.kcs .dayb[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
 .kcs .dayb{min-width:44px}
 .kcol{display:flex;gap:12px;margin:8px 0}
@@ -256,7 +259,8 @@ a.lrow{min-height:48px;border-bottom:1px solid var(--hair);text-decoration:none;
 .kcnum{display:flex;align-items:center;gap:8px}
 .kcnum button{width:44px;height:44px;font-size:22px}
 .kcnum input{width:5em;text-align:center}
-.kcsum{border:1px solid var(--hair);border-radius:10px;background:#f7f2ef;padding:10px 12px;margin:12px 0}
+.kcsum{border:1px solid var(--hair);border-radius:10px;background:#f7f2ef;color:#241609;padding:10px 12px;margin:12px 0}
+.kcsum .small{color:#6b5637}
 .kcsw{display:inline-flex;align-items:center;gap:8px}
 .kcerr{color:#b3261e;font-weight:700}
 
@@ -344,7 +348,7 @@ figure,.sec,.tile,.lcard{background:var(--card)}
 <script src="content.js?v=27i"></script>
 <script>
 /* التحديث لوحده: أول ما التطبيق يفتح بيدوّر على نسخة جديدة وبيستبدلها بنفسه */
-window.__BUILD='2.3';
+window.__BUILD='2.4';
 (function(){
  var B=window.__BUILD,K='ramadan.build.v1';
  function lastTry(){try{return +sessionStorage.getItem(K)||0}catch(e){return 0}}
@@ -701,6 +705,7 @@ function loadQuran(){
 function khActive(){const it=Array.isArray(W.items)?W.items:[];return it.find(x=>x.id===W.act)||it[0]||null}
 function ayGlobal(s,a){const o=ayOff();return o?o[s-1]+a:0}
 function khDates(start,days,rd){const out=[],b0=dnum(start);for(let i=0;i<days;i++){const t=b0+i*86400000;if(!rd||rd[new Date(t).getUTCDay()])out.push(t)}return out}
+function khRangeOf(c,d){const S=c.from,E=c.to,tot=E-S+1,ns=Math.max(1,Math.min(khDates(c.start||cairoKey(),Math.max(1,c.days),c.rd).length||1,tot)),k=Math.min(Math.max(d,1),ns);return [S+Math.floor((k-1)*tot/ns),k>=ns?E:S+Math.floor(k*tot/ns)-1]}
 function khPlanOf(c){
  if(!c)return null;
  const S=c.from,E=c.to,tot=E-S+1,st=c.start||cairoKey(),today=dnum(cairoKey());
@@ -708,7 +713,7 @@ function khPlanOf(c){
  const pos=Math.min(Math.max(c.pos||0,0),tot);
  let d=1;for(let i=1;i<=ns;i++){const f0=Math.floor((i-1)*tot/ns);if(f0<=pos)d=i}
  if(pos>=tot)d=ns;
- const from=S+Math.floor((d-1)*tot/ns),to=d>=ns?E:S+Math.floor(d*tot/ns)-1;
+ const khr=khRangeOf(c,d),from=khr[0],to=khr[1];
  const done=c.last===cairoKey(),fin=pos>=tot;
  let cur=Math.min(S+pos,E),ring=fin?100:(done?100:Math.round(Math.max(0,pos-from)/Math.max(1,to-from+1)*100));
  if(typeof LP!=='undefined'&&LP&&ayOff()){const g=ayGlobal(LP.s,LP.a);if(g>=from&&g<=to){cur=g;if(!done)ring=Math.round((g-from)/(to-from+1)*100)}}
@@ -760,7 +765,7 @@ function khDo(m,b){
 // ===== إنشاء ختمة =====
 let KC=null;
 const KDAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-function kcInit(){KC={mode:'juz',jf:1,jt:30,pf:1,pt:604,sf:1,st:114,name:'ختمتي '+dateAr(cairoKey()),days:30,rd:[1,1,1,1,1,1,1],per:1,color:0,rem:false,time:'05:00',err:''}}
+function kcInit(){KC={mode:'juz',jf:1,jt:30,pf:1,pt:604,sf:1,st:114,name:'ختمتي '+dateAr(cairoKey()),days:30,rd:[1,1,1,1,1,1,1],per:1,perAuto:true,color:0,rem:false,time:'05:00',err:''}}
 function kcScope(){
  const JZ=window.QURAN.j||[],M=window.MADANI_PAGES||[],o=ayOff();
  let g1,g2;
@@ -770,32 +775,44 @@ function kcScope(){
  return [g1,g2];
 }
 const kcSessions=()=>khDates(cairoKey(),KC.days,KC.rd).length;
-const kcJuzTot=()=>{const s=kcScope();return (s[1]-s[0]+1)/(AYAHS/30)};
-function kcSetPerFromDays(){const ns=kcSessions();KC.per=ns?Math.round(kcJuzTot()/ns*10)/10:0}
+const kcUnitTot=()=>{if(KC.mode==='juz')return {U:Math.abs(KC.jt-KC.jf)+1,unit:'جزء'};if(KC.mode==='page')return {U:Math.abs(KC.pt-KC.pf)+1,unit:'صفحة'};return {U:Math.abs(KC.st-KC.sf)+1,unit:'سورة'}};
+function kcCalc(){
+ const sc=kcScope(),tot=sc[1]-sc[0]+1,u=kcUnitTot();
+ const dates=khDates(cairoKey(),KC.days,KC.rd);
+ const ns=Math.max(1,Math.min(dates.length||1,tot));
+ const exact=u.U/ns,lo=Math.floor(exact),hi=Math.ceil(exact);
+ return {tot,ns,readDays:dates.length,U:u.U,unit:u.unit,exact,lo,hi,last:dates.length?new Date(dates[dates.length-1]).toISOString().slice(0,10):null};
+}
+function kcSetPerFromDays(){KC.per=Math.round(kcCalc().exact*10)/10}
 function kcSetDaysFromPer(){
- const need=Math.max(1,Math.ceil(kcJuzTot()/Math.max(KC.per,0.1)-1e-9));
+ const u=kcUnitTot(),per=Math.max(0.1,KC.per||1);
+ const need=Math.max(1,Math.ceil(u.U/per-1e-9));
  let d=1;while(d<365&&khDates(cairoKey(),d,KC.rd).length<need)d++;
  KC.days=d;
 }
 function khCreateHTML(){
  if(!window.QURAN){loadQuran();return `<p><a class="back" href="#/">← الرجوع</a></p><p class="small">جارٍ التحميل…</p>`}
- if(!KC)kcInit();
+ if(!KC)kcInit();if(KC.perAuto)kcSetPerFromDays();
  const so=sel=>window.QURAN.n.map((nm,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${esc(sname(i+1))}</option>`).join('');
  const ns=kcSessions(),sc=kcScope(),tot=sc[1]-sc[0]+1;
  let scopeCtl='';
  if(KC.mode==='juz')scopeCtl=`<label>من الجزء: <b>${n(KC.jf)}</b></label><input type="range" min="1" max="30" value="${KC.jf}" data-kc="jf" aria-label="من الجزء"><label>إلى الجزء: <b>${n(KC.jt)}</b></label><input type="range" min="1" max="30" value="${KC.jt}" data-kc="jt" aria-label="إلى الجزء">`;
  else if(KC.mode==='page')scopeCtl=`<div class="row"><label>من صفحة <input type="number" min="1" max="604" value="${KC.pf}" data-kc="pf" inputmode="numeric" style="width:6em"></label><label>إلى صفحة <input type="number" min="1" max="604" value="${KC.pt}" data-kc="pt" inputmode="numeric" style="width:6em"></label></div><p class="small">أرقام صفحات المصحف المدني (٦٠٤ صفحة).</p>`;
  else scopeCtl=`<div class="row"><label>من سورة <select data-kc="sf">${so(KC.sf)}</select></label><label>إلى سورة <select data-kc="st">${so(KC.st)}</select></label></div>`;
- const per=KC.per;
+ const per=KC.per,K=kcCalc(),perTxt=K.lo===K.hi?n(K.hi):n(K.lo)+'–'+n(K.hi);
  return `<div class="kcs"><div class="khh"><h1 style="margin:0">إنشاء ختمة</h1><button type="button" class="btn" data-m="ovclose" aria-label="إغلاق">إغلاق</button></div>
  <h3>لون العلامة</h3><div class="kcol">${KCOL.map((c,i)=>`<button type="button" style="background:${c}" data-m="kccolor" data-i="${i}" aria-pressed="${KC.color===i}" aria-label="لون ${n(i+1)}"></button>`).join('')}</div>
  <h3>اسم الختمة</h3><input type="text" value="${esc(KC.name).replace(/"/g,'&quot;')}" data-kc="name" maxlength="40" aria-label="اسم الختمة">
  <h3>نطاق الختمة</h3><div class="row seg"><button type="button" class="btn" data-m="kcmode" data-v="juz" aria-pressed="${KC.mode==='juz'}">بالأجزاء</button><button type="button" class="btn" data-m="kcmode" data-v="page" aria-pressed="${KC.mode==='page'}">بالصفحات</button><button type="button" class="btn" data-m="kcmode" data-v="sura" aria-pressed="${KC.mode==='sura'}">بالسور</button></div>${scopeCtl}
  <h3>المدة (الأيام)</h3><div class="kcnum"><button type="button" class="btn" data-m="kcdays" data-v="-1" aria-label="أقل">−</button><input type="number" min="1" max="365" value="${KC.days}" data-kc="days" inputmode="numeric" aria-label="عدد الأيام"><button type="button" class="btn" data-m="kcdays" data-v="1" aria-label="أكتر">+</button></div>
  <h3>أيام القراءة</h3><div class="row"><button type="button" class="btn dayb" data-m="kcall" aria-pressed="${KC.rd.every(x=>x)}">كل يوم</button>${KDAYS.map((d,i)=>`<button type="button" class="btn dayb" data-m="kcrd" data-i="${i}" aria-pressed="${!!KC.rd[i]}">${d}</button>`).join('')}</div>
- <h3>كمية الورد (الجلسة)</h3><div class="kcnum"><input type="number" min="0.1" step="0.1" value="${per}" data-kc="per" inputmode="decimal" aria-label="كمية الورد بالجزء"><span>جزء في الجلسة</span></div>
+ <h3>الورد في الجلسة</h3>
+ <div class="kcper"><b>${perTxt}</b> <span>${K.unit} في الجلسة</span></div>
+ <p class="small">${n(K.ns)} جلسة قراءة · آخر جلسة ${K.last?esc(dateAr(K.last)):'—'}</p>
+ <div class="kcnum"><input type="number" min="0.1" step="0.1" value="${per}" data-kc="per" inputmode="decimal" aria-label="تعديل الورد في الجلسة"><span>${K.unit} — تعديل يدوي</span></div>
+ <p class="small">${KC.perAuto?'محسوب تلقائيًا من النطاق وعدد الجلسات.':'محدد يدويًا، والمدة اتظبطت عليه.'}${KC.perAuto?'':' <button type="button" class="btn" data-m="kcperauto">رجّع للمحسوب</button>'}</p>
  <h3>وقت التذكير</h3><div class="row"><label class="kcsw"><input type="checkbox" data-kc="rem"${KC.rem?' checked':''}> تفعيل التذكير</label><input type="time" value="${KC.time}" data-kc="time" aria-label="وقت التذكير"></div>
- <div class="kcsum"><b>${esc(ayRangeTxt(sc[0],sc[1]))}</b><p class="small">${n(tot)} آية · ${n(ns)} جلسة قراءة · حوالي ${n(Math.round(kcJuzTot()/Math.max(ns,1)*10)/10)} جزء في الجلسة</p></div>
+ <div class="kcsum"><b>${esc(ayRangeTxt(sc[0],sc[1]))}</b><p class="small">${n(tot)} آية · ${n(K.U)} ${K.unit} · ${n(K.ns)} جلسة قراءة</p><p class="small">${perTxt} ${K.unit} في الجلسة · تبدأ ${esc(dateAr(cairoKey()))} وتخلص ${K.last?esc(dateAr(K.last)):'—'}</p></div>
  ${KC.err?`<p class="kcerr">${esc(KC.err)}</p>`:''}
  <button type="button" class="khbig" data-m="kccreate">إنشاء الختمة</button></div>`;
 }
@@ -805,10 +822,11 @@ document.getElementById('app').addEventListener('click',e=>{
  e.stopImmediatePropagation();
  const m=b.dataset.m;if(!KC)kcInit();KC.err='';
  if(m==='kccolor')KC.color=+b.dataset.i;
- else if(m==='kcmode')KC.mode=b.dataset.v;
- else if(m==='kcdays'){KC.days=Math.min(365,Math.max(1,KC.days+(+b.dataset.v)));kcSetPerFromDays()}
- else if(m==='kcall'){KC.rd=[1,1,1,1,1,1,1];kcSetPerFromDays()}
- else if(m==='kcrd'){const i=+b.dataset.i;KC.rd[i]=KC.rd[i]?0:1;kcSetPerFromDays()}
+ else if(m==='kcmode'){KC.mode=b.dataset.v;KC.perAuto=true;kcSetPerFromDays()}
+ else if(m==='kcdays'){KC.days=Math.min(365,Math.max(1,KC.days+(+b.dataset.v)));KC.perAuto=true;kcSetPerFromDays()}
+ else if(m==='kcall'){KC.rd=[1,1,1,1,1,1,1];KC.perAuto=true;kcSetPerFromDays()}
+ else if(m==='kcrd'){const i=+b.dataset.i;KC.rd[i]=KC.rd[i]?0:1;KC.perAuto=true;kcSetPerFromDays()}
+ else if(m==='kcperauto'){KC.perAuto=true;kcSetPerFromDays()}
  else if(m==='kccreate'){
   const sc=kcScope(),tot=sc[1]-sc[0]+1,ns=kcSessions();
   if(!ns)KC.err='يوم واحد على الأقل';
@@ -827,15 +845,15 @@ document.getElementById('app').addEventListener('change',e=>{
  if(k==='name'){KC.name=v;return}
  if(k==='rem'){KC.rem=t.checked;return}
  if(k==='time'){KC.time=v;return}
- if(k==='days'){KC.days=Math.min(365,Math.max(1,Math.round(+v)||30));kcSetPerFromDays()}
- else if(k==='per'){KC.per=Math.max(0.1,Math.round((+v||1)*10)/10);kcSetDaysFromPer();kcSetPerFromDays()}
+ if(k==='days'){KC.days=Math.min(365,Math.max(1,Math.round(+v)||30));KC.perAuto=true;kcSetPerFromDays()}
+ else if(k==='per'){KC.per=Math.max(0.1,Math.round((+v||1)*10)/10);KC.perAuto=false;kcSetDaysFromPer()}
  else{
   const num=Math.round(+v)||1;KC[k]=num;
   if(k==='jf'&&KC.jf>KC.jt)KC.jt=KC.jf;if(k==='jt'&&KC.jt<KC.jf)KC.jf=KC.jt;
   if(k==='pf'){KC.pf=Math.min(604,Math.max(1,num));if(KC.pf>KC.pt)KC.pt=KC.pf}
   if(k==='pt'){KC.pt=Math.min(604,Math.max(1,num));if(KC.pt<KC.pf)KC.pf=KC.pt}
   if(k==='sf'&&KC.sf>KC.st)KC.st=KC.sf;if(k==='st'&&KC.st<KC.sf)KC.sf=KC.st;
-  kcSetPerFromDays();
+  KC.perAuto=true;kcSetPerFromDays();
  }
  kcRender();
 });
